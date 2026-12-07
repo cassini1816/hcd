@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Pendências de sincronização{% endblock %}
+{% block conteudo %}
+<h1>Pendências de sincronização</h1>
+<p>Cadastros feitos sem internet ficam guardados <strong>somente neste aparelho</strong> até serem enviados. Não limpe os dados do navegador enquanto houver pendências.</p>
+
+<div class="acoes">
+  <button type="button" class="botao botao--primario" data-sincronizar-agora>🔄 Sincronizar agora</button>
+</div>
+<p data-sincronizacao-status role="status" aria-live="polite"></p>
+
+<div data-lista-pendencias>
+  <p class="vazio">Carregando…</p>
+</div>
+{% endblock %}

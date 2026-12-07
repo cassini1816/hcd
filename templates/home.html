@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1>Olá, {{ user.first_name|default:user.username }}</h1>
+<p class="resumo">{{ total_assentamentos }} assentamento{{ total_assentamentos|pluralize }} e {{ total_familias }} família{{ total_familias|pluralize }} cadastrada{{ total_familias|pluralize }}.</p>
+
+<div class="atalhos">
+  <a class="atalho" href="{% url 'assentamentos:novo' %}"><span aria-hidden="true">➕📍</span> Cadastrar assentamento</a>
+  <a class="atalho" href="{% url 'assentamentos:lista' %}"><span aria-hidden="true">🔎📍</span> Consultar assentamentos</a>
+  <a class="atalho" href="{% url 'familias:nova' %}"><span aria-hidden="true">➕👪</span> Cadastrar família</a>
+  <a class="atalho" href="{% url 'familias:lista' %}"><span aria-hidden="true">🔎👪</span> Consultar famílias</a>
+</div>
+
+<p class="dica">📶 Sem internet em campo? Os cadastros ficam salvos neste aparelho e são enviados quando a conexão voltar. Abra as telas de cadastro pelo menos uma vez com internet antes de ir a campo.</p>
+{% endblock %}
