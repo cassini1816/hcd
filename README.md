@@ -1,5 +1,7 @@
 # Mapeamento de Assentamentos e Cadastro de Famílias — MVP
 
+[![CI](https://github.com/cassini1816/hcd/actions/workflows/ci.yml/badge.svg)](https://github.com/cassini1816/hcd/actions/workflows/ci.yml)
+
 Aplicação web para técnicos do Trabalho Social da Cohapar (Companhia de Habitação do Paraná). Ela permite **mapear assentamentos** irregulares e **cadastrar as famílias** que moram neles, **inclusive sem internet**, em campo. Os dados são enviados ao servidor quando a conexão volta.
 
 > **Protótipo acadêmico.** Este é um MVP desenvolvido para uma disciplina, em parceria com a Cohapar. **Não é um sistema oficial.** Use apenas dados fictícios. Veja a seção [Privacidade](#privacidade-e-dados-pessoais).
@@ -76,7 +78,9 @@ coverage report                               # tabela por arquivo (linhas + ram
 coverage html                                 # relatório navegável em htmlcov/index.html
 ```
 
-A configuração está em `.coveragerc`. A medição inclui as ramificações (`branch = True`), ou seja, verifica se cada `if` foi exercitado nos dois sentidos. Ficam de fora as migrações geradas pelo Django e os próprios arquivos de teste.
+A configuração está em `.coveragerc`. No GitHub, o CI (`.github/workflows/ci.yml`) roda tudo isso a cada push e a cada pull request, com PostgreSQL e Python 3.12 e 3.13. Ele exige no mínimo 90% de cobertura e falha se houver migração faltando.
+
+A configuração da cobertura está em `.coveragerc`. A medição inclui as ramificações (`branch = True`), ou seja, verifica se cada `if` foi exercitado nos dois sentidos. Ficam de fora as migrações geradas pelo Django e os próprios arquivos de teste.
 
 Os testes são de dois tipos:
 - **Unitários:** validadores de CPF, NIS e telefone, regra da renda, versionamento do modelo e limite de login.

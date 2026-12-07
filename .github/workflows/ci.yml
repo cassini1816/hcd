@@ -1,0 +1,93 @@
+# Integração contínua: a cada push na main e a cada pull request, instala o
+# projeto do zero num ambiente limpo, confere as migrações e roda todos os
+# testes contra PostgreSQL (o banco definido na especificação), medindo a
+# cobertura. Se qualquer etapa falhar, o PR fica vermelho.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Testes (Python ${{ matrix.python }} + PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]   # 3.12 é a versão da especificação; 3.13 a do ambiente local
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: cohapar_mvp
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres   # senha só deste contêiner descartável do CI
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DJANGO_DEBUG: "False"
+      DJANGO_SECRET_KEY: chave-somente-para-o-ci-nao-usar-em-producao
+      DJANGO_SECURE_SSL_REDIRECT: "False"   # o cliente de testes usa http
+      DB_ENGINE: postgres
+      DB_NAME: cohapar_mvp
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_HOST: localhost
+      DB_PORT: "5432"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Instalar dependências
+        run: pip install -r requirements-dev.txt
+
+      - name: Verificar configuração do Django
+        run: python manage.py check
+
+      - name: Verificar se há migração faltando
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Aplicar migrações e criar tabela de cache
+        run: |
+          python manage.py migrate --noinput
+          python manage.py createcachetable
+
+      - name: Rodar testes com cobertura
+        run: coverage run manage.py test -v 2
+
+      - name: Relatório de cobertura (mínimo de 90%)
+        run: |
+          coverage report --fail-under=90
+          coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar relatório HTML de cobertura
+        if: matrix.python == '3.12'
+        run: coverage html
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.12'
+        with:
+          name: cobertura-html
+          path: htmlcov/
+          retention-days: 14
