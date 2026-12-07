@@ -1,0 +1,7 @@
+{% if pagina.has_other_pages %}
+<nav class="paginacao" aria-label="Paginação">
+  {% if pagina.has_previous %}<a class="botao" href="?page={{ pagina.previous_page_number }}{% if busca %}&amp;q={{ busca|urlencode }}{% endif %}{% if assentamento_id %}&amp;assentamento={{ assentamento_id|urlencode }}{% endif %}">← Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a class="botao" href="?page={{ pagina.next_page_number }}{% if busca %}&amp;q={{ busca|urlencode }}{% endif %}{% if assentamento_id %}&amp;assentamento={{ assentamento_id|urlencode }}{% endif %}">Próxima →</a>{% endif %}
+</nav>
+{% endif %}

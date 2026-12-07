@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}{{ assentamento.nome }}{% endblock %}
+{% block conteudo %}
+<p class="trilha"><a href="{% url 'assentamentos:lista' %}">← Assentamentos</a></p>
+<div class="cabecalho">
+  <h1>{{ assentamento.nome }}</h1>
+  <a class="botao" href="{% url 'assentamentos:editar' assentamento.pk %}">✏️ Editar</a>
+</div>
+
+<dl class="dados">
+  <div><dt>Município</dt><dd>{{ assentamento.municipio }}</dd></div>
+  <div><dt>Situação</dt><dd>{{ assentamento.get_status_display }}</dd></div>
+  <div><dt>Descrição</dt><dd>{{ assentamento.descricao|default:"Não informada"|linebreaksbr }}</dd></div>
+  <div><dt>Coordenadas</dt><dd>{% if assentamento.tem_localizacao %}{{ assentamento.latitude }}, {{ assentamento.longitude }}{% else %}Não informadas{% endif %}</dd></div>
+  <div><dt>Cadastrado em</dt><dd>{{ assentamento.data_cadastro|date:"d/m/Y H:i" }}</dd></div>
+</dl>
+
+{% if assentamento.tem_localizacao %}
+<div class="mapa" data-mapa-ponto data-lat="{{ assentamento.latitude|stringformat:'f' }}" data-lng="{{ assentamento.longitude|stringformat:'f' }}"
+     data-titulo="{{ assentamento.nome }}" role="img" aria-label="Mapa com a localização de {{ assentamento.nome }}"></div>
+{% endif %}
+
+<div class="cabecalho">
+  <h2>Famílias ({{ familias|length }})</h2>
+  <a class="botao botao--primario" href="{% url 'familias:nova' %}?assentamento={{ assentamento.uuid }}">➕ Cadastrar família aqui</a>
+</div>
+{% if familias %}
+<table class="tabela">
+  <thead><tr><th scope="col">Código</th><th scope="col">Responsável</th><th scope="col">Moradores</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+  <tbody>
+  {% for f in familias %}
+    <tr>
+      <td data-rotulo="Código">{{ f.codigo_familiar }}</td>
+      <td data-rotulo="Responsável">{{ f.responsavel.nome_exibicao|default:"—" }}</td>
+      <td data-rotulo="Moradores">{{ f.quantidade_moradores }}</td>
+      <td><a href="{% url 'familias:detalhe' f.pk %}">Ver família {{ f.codigo_familiar }}</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="vazio">Nenhuma família cadastrada neste assentamento.</p>
+{% endif %}
+{% endblock %}

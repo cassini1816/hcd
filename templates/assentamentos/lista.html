@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Assentamentos{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>Assentamentos</h1>
+  <a class="botao botao--primario" href="{% url 'assentamentos:novo' %}">➕ Cadastrar assentamento</a>
+</div>
+
+<form method="get" class="busca" role="search">
+  <label for="busca">Buscar por nome ou município</label>
+  <div class="busca__linha">
+    <input type="search" id="busca" name="q" value="{{ busca }}" autocomplete="off"
+           hx-get="{% url 'assentamentos:lista' %}" hx-trigger="input changed delay:300ms, search"
+           hx-target="#resultados" hx-push-url="true">
+    <button type="submit" class="botao">🔎 Buscar</button>
+  </div>
+</form>
+
+<details class="mapa-geral" open>
+  <summary>🗺️ Ver no mapa</summary>
+  <div class="mapa" data-mapa-geral="{% url 'assentamentos:mapa_json' %}" role="region" aria-label="Mapa dos assentamentos cadastrados"></div>
+</details>
+
+<div id="resultados" aria-live="polite">
+  {% include "assentamentos/_resultados.html" %}
+</div>
+{% endblock %}
