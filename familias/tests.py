@@ -321,3 +321,45 @@ class AutoriaTestCase(BaseTestCase):
                              "dados": {"nome": "A", "municipio": "B", "status": "identificado"}}),
         )
         self.assertEqual(Assentamento.objects.get(nome="A").criado_por.username, "tecnico")
+
+
+class ConcorrenciaTestCase(BaseTestCase):
+    """Uma cópia antiga (ex.: editada offline) não pode apagar alterações mais novas."""
+
+    def setUp(self):
+        super().setUp()
+        self.client.post(reverse("familias:nova"), dados_familia(self.assentamento))
+        self.familia = Familia.objects.get()
+        # Versão que o técnico "A" tinha quando abriu a tela (e foi para campo sem internet).
+        self.versao_antiga = self.client.get(
+            reverse("familias:editar", args=[self.familia.pk])).context["form"].initial["versao"]
+        # Enquanto isso, a técnica "B" corrige o celular online.
+        outra = User.objects.create_user("tecnica_b", first_name="Beatriz", password="senha-de-teste-123")
+        cliente_b = Client()
+        cliente_b.force_login(outra)
+        versao_b = cliente_b.get(reverse("familias:editar", args=[self.familia.pk])).context["form"].initial["versao"]
+        cliente_b.post(reverse("familias:editar", args=[self.familia.pk]),
+                       dados_familia(self.assentamento, celular="41988887777", versao=versao_b))
+
+    def test_edicao_com_versao_antiga_e_recusada_pela_tela(self):
+        resp = self.client.post(reverse("familias:editar", args=[self.familia.pk]),
+                                dados_familia(self.assentamento, celular="41911112222", versao=self.versao_antiga))
+        self.assertContains(resp, "alterado por Beatriz")
+        self.familia.refresh_from_db()
+        self.assertEqual(self.familia.celular, "41988887777")  # a correção de B foi preservada
+
+    def test_edicao_offline_com_versao_antiga_e_recusada_na_sincronizacao(self):
+        r = self.client.post(reverse("sincronizar"), content_type="application/json", data=json.dumps({
+            "tipo": "familia", "uuid": str(self.familia.uuid),
+            "dados": dados_familia(self.assentamento, celular="41911112222", versao=self.versao_antiga),
+        }))
+        self.assertEqual(r.status_code, 422)
+        self.assertIn("alterado por Beatriz", " ".join(r.json()["erros"]["__all__"]))
+        self.familia.refresh_from_db()
+        self.assertEqual(self.familia.celular, "41988887777")
+
+    def test_versao_atual_e_aceita(self):
+        versao = self.client.get(reverse("familias:editar", args=[self.familia.pk])).context["form"].initial["versao"]
+        resp = self.client.post(reverse("familias:editar", args=[self.familia.pk]),
+                                dados_familia(self.assentamento, celular="41911112222", versao=versao))
+        self.assertEqual(resp.status_code, 302)

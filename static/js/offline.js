@@ -163,7 +163,8 @@
     const total = Number(dados["comp-TOTAL_FORMS"] || 0);
     if (total) form.dispatchEvent(new CustomEvent("cohapar:preparar-linhas", { detail: { total } }));
     for (const el of form.elements) {
-      if (!el.name || el.name === "csrfmiddlewaretoken") continue;
+      // "versao" fica com o valor da página recém-aberta: a pessoa está revisando sobre os dados atuais.
+      if (!el.name || el.name === "csrfmiddlewaretoken" || el.name === "versao") continue;
       const valor = dados[el.name];
       if (el.type === "checkbox" || el.type === "radio") {
         el.checked = [].concat(valor ?? []).includes(el.value);

@@ -7,6 +7,7 @@
 <form method="post" class="formulario cadastro" data-offline="familia" data-cadastro novalidate
       {% if familia %}data-uuid="{{ familia.uuid }}"{% endif %}>
   {% csrf_token %}
+  {{ form.versao }}
 
   <nav class="etapas" aria-label="Etapas do cadastro" data-etapas hidden>
     <ol>

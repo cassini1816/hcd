@@ -3,6 +3,7 @@ from django.forms import BaseInlineFormSet, inlineformset_factory
 
 from assentamentos.models import Assentamento
 from config.acessibilidade import FormAcessivelMixin
+from config.concorrencia import ControleVersaoMixin
 
 from . import opcoes
 from .models import Familia, Pessoa
@@ -21,7 +22,7 @@ def dinheiro():
 
 
 # ============================================================ Família
-class FamiliaForm(FormAcessivelMixin, forms.ModelForm):
+class FamiliaForm(ControleVersaoMixin, FormAcessivelMixin, forms.ModelForm):
     # Escolhido pelo uuid (e não pelo id) para que uma família criada offline possa
     # apontar para um assentamento também criado offline, ainda sem id no servidor.
     assentamento = forms.ModelChoiceField(
