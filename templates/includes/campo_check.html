@@ -1,0 +1,5 @@
+<div class="campo campo--check{% if campo.errors %} campo--erro{% endif %}">
+  <label class="opcao" for="{{ campo.id_for_label }}">{{ campo }} <span>{{ campo.label }}</span></label>
+  <p class="campo__ajuda" id="{{ campo.auto_id }}-ajuda">{{ campo.help_text }}</p>
+  <p class="campo__erro" id="{{ campo.auto_id }}-erro" data-erro-campo="{{ campo.html_name }}">{% for erro in campo.errors %}⚠️ {{ erro }} {% endfor %}</p>
+</div>

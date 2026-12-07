@@ -1,0 +1,24 @@
+{# Um componente familiar do formset. c = formulário do componente #}
+<fieldset class="componente" data-componente>
+  <legend>Pessoa <span data-numero-componente>{{ numero }}</span></legend>
+  {{ c.id }}
+  <div class="campo__erro" data-erro-campo="{{ c.prefix }}-__all__">{% for e in c.non_field_errors %}⚠️ {{ e }} {% endfor %}</div>
+  {% include "includes/campo.html" with campo=c.nome %}
+  {% include "includes/campo.html" with campo=c.nome_social %}
+  <div class="linha-2">
+    {% include "includes/campo.html" with campo=c.cpf %}
+    {% include "includes/campo.html" with campo=c.data_nascimento %}
+    {% include "includes/campo.html" with campo=c.parentesco %}
+    {% include "includes/campo.html" with campo=c.escolaridade %}
+    {% include "includes/campo.html" with campo=c.genero %}
+    {% include "includes/campo.html" with campo=c.raca %}
+    {% include "includes/campo.html" with campo=c.profissao %}
+    {% include "includes/campo.html" with campo=c.renda_total %}
+  </div>
+  {% include "includes/campo_grupo.html" with campo=c.deficiencias colunas=1 %}
+  {% include "includes/campo.html" with campo=c.deficiencia_fisica_detalhe depende=c.deficiencias.html_name|add:"=fisica" %}
+  <div class="componente__remover">
+    <input type="checkbox" name="{{ c.DELETE.html_name }}" id="{{ c.DELETE.auto_id }}" data-remover-componente hidden {% if c.DELETE.value %}checked{% endif %}>
+    <button type="button" class="botao botao--perigo" data-botao-remover>🗑️ Remover esta pessoa</button>
+  </div>
+</fieldset>

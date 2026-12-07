@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+<h1>{{ titulo }}</h1>
+
+<form method="post" class="formulario cadastro" data-offline="familia" data-cadastro novalidate
+      {% if familia %}data-uuid="{{ familia.uuid }}"{% endif %}>
+  {% csrf_token %}
+
+  <nav class="etapas" aria-label="Etapas do cadastro" data-etapas hidden>
+    <ol>
+      <li><button type="button" data-ir-etapa="1"><span class="etapas__n">1</span> Responsável</button></li>
+      <li><button type="button" data-ir-etapa="2"><span class="etapas__n">2</span> Cônjuge</button></li>
+      <li><button type="button" data-ir-etapa="3"><span class="etapas__n">3</span> Composição familiar</button></li>
+      <li><button type="button" data-ir-etapa="4"><span class="etapas__n">4</span> Moradia</button></li>
+    </ol>
+  </nav>
+
+  <div class="aviso aviso--error" data-erros-gerais role="alert" tabindex="-1" {% if not erros_gerais %}hidden{% endif %}>
+    {% for erro in erros_gerais %}⚠️ {{ erro }} {% endfor %}
+    {% if erros_gerais %}Confira os campos marcados.{% endif %}
+  </div>
+
+  {# ------------------------------------------------------------ Etapa 1 #}
+  <section class="etapa" data-etapa="1" aria-labelledby="titulo-etapa-1">
+    <h2 id="titulo-etapa-1" tabindex="-1">1. Informações do responsável familiar</h2>
+
+    {% include "includes/campo.html" with campo=form.assentamento %}
+    {% include "includes/campo.html" with campo=form.codigo_familiar %}
+
+    {% include "familias/_pessoa_titular.html" with p=resp %}
+
+    {% include "includes/campo_grupo.html" with campo=form.interesse_por colunas=1 %}
+
+    <fieldset>
+      <legend>Endereço</legend>
+      {% include "includes/campo.html" with campo=form.endereco %}
+      <div class="linha-2">
+        {% include "includes/campo.html" with campo=form.numero %}
+        {% include "includes/campo.html" with campo=form.complemento %}
+        {% include "includes/campo.html" with campo=form.cep %}
+        {% include "includes/campo.html" with campo=form.bairro %}
+        {% include "includes/campo.html" with campo=form.tempo_residencia_imovel %}
+        {% include "includes/campo.html" with campo=form.tempo_residencia_municipio %}
+      </div>
+      <p class="campo__ajuda">A cidade é a do assentamento selecionado.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Contato</legend>
+      <div class="linha-2">
+        {% include "includes/campo.html" with campo=form.celular %}
+        {% include "includes/campo.html" with campo=form.telefone_fixo %}
+        {% include "includes/campo.html" with campo=form.telefone_recado %}
+        {% include "includes/campo.html" with campo=form.falar_com %}
+      </div>
+      {% include "includes/campo.html" with campo=form.email %}
+      {% include "includes/campo_check.html" with campo=form.autoriza_contato %}
+    </fieldset>
+  </section>
+
+  {# ------------------------------------------------------------ Etapa 2 #}
+  <section class="etapa" data-etapa="2" aria-labelledby="titulo-etapa-2">
+    <h2 id="titulo-etapa-2" tabindex="-1">2. Informações do cônjuge</h2>
+    {% include "includes/campo.html" with campo=form.possui_conjuge %}
+    <div data-depende="possui_conjuge=True">
+      {% include "familias/_pessoa_titular.html" with p=conj %}
+    </div>
+  </section>
+
+  {# ------------------------------------------------------------ Etapa 3 #}
+  <section class="etapa" data-etapa="3" aria-labelledby="titulo-etapa-3">
+    <h2 id="titulo-etapa-3" tabindex="-1">3. Composição familiar</h2>
+    <p>Cadastre apenas as pessoas que vão morar com o responsável, além do cônjuge.</p>
+    {{ componentes.management_form }}
+    <div data-lista-componentes>
+      {% for c in componentes %}
+        {% include "familias/_componente.html" with c=c numero=forloop.counter %}
+      {% endfor %}
+    </div>
+    <p class="vazio" data-sem-componentes {% if componentes.forms %}hidden{% endif %}>Nenhuma outra pessoa cadastrada.</p>
+    <button type="button" class="botao" data-adicionar-componente>➕ Adicionar pessoa</button>
+    <template data-modelo-componente>
+      {% include "familias/_componente.html" with c=componentes.empty_form numero="" %}
+    </template>
+  </section>
+
+  {# ------------------------------------------------------------ Etapa 4 #}
+  <section class="etapa" data-etapa="4" aria-labelledby="titulo-etapa-4">
+    <h2 id="titulo-etapa-4" tabindex="-1">4. Condições de moradia</h2>
+    <div class="linha-2">
+      {% include "includes/campo.html" with campo=form.procedencia %}
+      {% include "includes/campo.html" with campo=form.situacao_propriedade %}
+    </div>
+    {% include "includes/campo.html" with campo=form.valor_aluguel depende="situacao_propriedade=alugada" %}
+    <div class="linha-2">
+      {% include "includes/campo.html" with campo=form.num_quartos %}
+      {% include "includes/campo.html" with campo=form.num_comodos %}
+    </div>
+    {% include "includes/campo.html" with campo=form.tipo_construcao %}
+    {% include "includes/campo.html" with campo=form.tipo_construcao_outro depende="tipo_construcao=outro" %}
+    <div class="linha-2">
+      {% include "includes/campo.html" with campo=form.fonte_energia %}
+      {% include "includes/campo.html" with campo=form.abastecimento_agua %}
+      {% include "includes/campo.html" with campo=form.rede_esgoto %}
+      {% include "includes/campo.html" with campo=form.coleta_lixo %}
+      {% include "includes/campo.html" with campo=form.separacao_reciclaveis %}
+      {% include "includes/campo.html" with campo=form.banheiro_interno %}
+      {% include "includes/campo.html" with campo=form.reaproveitamento_materiais %}
+      {% include "includes/campo.html" with campo=form.conservacao %}
+    </div>
+
+    <fieldset>
+      <legend>A família recebe benefício de transferência de renda?</legend>
+      <div class="linha-2">
+        {% include "includes/campo.html" with campo=form.recebe_bpc %}
+        {% include "includes/campo.html" with campo=form.valor_bpc depende="recebe_bpc=True" %}
+        {% include "includes/campo.html" with campo=form.recebe_bolsa_familia %}
+        {% include "includes/campo.html" with campo=form.valor_bolsa_familia depende="recebe_bolsa_familia=True" %}
+        {% include "includes/campo.html" with campo=form.outro_beneficio %}
+        {% include "includes/campo.html" with campo=form.valor_outro_beneficio %}
+      </div>
+    </fieldset>
+
+    {% include "includes/campo_check.html" with campo=form.area_risco %}
+    {% include "includes/campo_grupo.html" with campo=form.declaracao_bens %}
+  </section>
+
+  <div class="acoes acoes--cadastro">
+    <button type="button" class="botao" data-etapa-anterior hidden>← Anterior</button>
+    <button type="button" class="botao" data-etapa-proxima hidden>Próxima →</button>
+    <button type="submit" class="botao botao--primario">💾 Salvar cadastro</button>
+    <a class="botao" href="{% if familia %}{% url 'familias:detalhe' familia.pk %}{% else %}{% url 'familias:lista' %}{% endif %}">✖️ Cancelar</a>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/cadastro.js' %}"></script>{% endblock %}

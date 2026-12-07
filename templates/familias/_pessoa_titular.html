@@ -1,0 +1,43 @@
+{# Campos de responsável ou cônjuge (mesma estrutura na Cohapar). p = formulário da pessoa #}
+<div class="linha-2">
+  {% include "includes/campo.html" with campo=p.cpf %}
+  {% include "includes/campo.html" with campo=p.rg %}
+</div>
+{% include "includes/campo.html" with campo=p.nome %}
+{% include "includes/campo.html" with campo=p.nome_social %}
+{% include "includes/campo.html" with campo=p.nacionalidade %}
+{% include "includes/campo.html" with campo=p.nome_mae %}
+{% include "includes/campo.html" with campo=p.nome_pai %}
+<div class="linha-2">
+  {% include "includes/campo.html" with campo=p.genero %}
+  {% include "includes/campo.html" with campo=p.data_nascimento %}
+</div>
+{% include "includes/campo.html" with campo=p.raca %}
+{% include "includes/campo_grupo.html" with campo=p.deficiencias colunas=1 %}
+{% include "includes/campo.html" with campo=p.deficiencia_fisica_detalhe depende=p.deficiencias.html_name|add:"=fisica" %}
+<div class="linha-2">
+  {% include "includes/campo.html" with campo=p.num_cadunico %}
+  {% include "includes/campo.html" with campo=p.nis %}
+</div>
+{% include "includes/campo.html" with campo=p.escolaridade %}
+<div class="linha-2">
+  {% include "includes/campo.html" with campo=p.estado_civil %}
+  {% if p.situacao_conjugal %}{% include "includes/campo.html" with campo=p.situacao_conjugal %}{% endif %}
+</div>
+
+<fieldset>
+  <legend>Trabalho e renda</legend>
+  {% include "includes/campo.html" with campo=p.profissao %}
+  <div class="linha-2">
+    {% include "includes/campo.html" with campo=p.renda_formal %}
+    {% include "includes/campo.html" with campo=p.situacao_renda_formal %}
+    {% include "includes/campo.html" with campo=p.renda_informal %}
+    {% include "includes/campo.html" with campo=p.situacao_renda_informal %}
+  </div>
+  <p class="total" data-soma="{{ p.renda_formal.html_name }} {{ p.renda_informal.html_name }}" aria-live="polite">Renda total: R$ <output>0,00</output></p>
+  {% include "includes/campo.html" with campo=p.ramo_atividade %}
+  <div class="linha-2">
+    {% include "includes/campo.html" with campo=p.empregador %}
+    {% include "includes/campo.html" with campo=p.tempo_servico_anos %}
+  </div>
+</fieldset>

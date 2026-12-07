@@ -1,0 +1,26 @@
+{# Dados de uma pessoa em lista de definição. p = Pessoa #}
+<dl class="dados">
+  <div><dt>Nome</dt><dd>{{ p.nome }}</dd></div>
+  {% if p.nome_social %}<div><dt>Nome social</dt><dd>{{ p.nome_social }}</dd></div>{% endif %}
+  {% if p.parentesco %}<div><dt>Parentesco</dt><dd>{{ p.get_parentesco_display }}</dd></div>{% endif %}
+  <div><dt>CPF</dt><dd>{{ p.cpf_formatado|default:"Não informado" }}</dd></div>
+  {% if p.rg %}<div><dt>RG</dt><dd>{{ p.rg }}</dd></div>{% endif %}
+  <div><dt>Data de nascimento</dt><dd>{{ p.data_nascimento|date:"d/m/Y" }}</dd></div>
+  <div><dt>Gênero</dt><dd>{{ p.get_genero_display }}</dd></div>
+  <div><dt>Raça/cor</dt><dd>{{ p.get_raca_display }}</dd></div>
+  {% if p.nome_mae %}<div><dt>Mãe</dt><dd>{{ p.nome_mae }}</dd></div>{% endif %}
+  {% if p.nome_pai %}<div><dt>Pai</dt><dd>{{ p.nome_pai }}</dd></div>{% endif %}
+  {% if p.nacionalidade %}<div><dt>Nacionalidade</dt><dd>{{ p.nacionalidade }}</dd></div>{% endif %}
+  <div><dt>Deficiência</dt><dd>{{ p.get_deficiencias_display }}{% if p.deficiencia_fisica_detalhe %} ({{ p.deficiencia_fisica_detalhe }}){% endif %}</dd></div>
+  {% if p.escolaridade %}<div><dt>Escolaridade</dt><dd>{{ p.get_escolaridade_display }}</dd></div>{% endif %}
+  {% if p.estado_civil %}<div><dt>Estado civil</dt><dd>{{ p.get_estado_civil_display }}</dd></div>{% endif %}
+  {% if p.situacao_conjugal %}<div><dt>Situação conjugal</dt><dd>{{ p.get_situacao_conjugal_display }}</dd></div>{% endif %}
+  {% if p.num_cadunico %}<div><dt>Nº CadÚnico</dt><dd>{{ p.num_cadunico }}</dd></div>{% endif %}
+  {% if p.nis %}<div><dt>NIS</dt><dd>{{ p.nis }}</dd></div>{% endif %}
+  {% if p.profissao %}<div><dt>Profissão</dt><dd>{{ p.profissao }}</dd></div>{% endif %}
+  {% if p.renda_formal is not None %}<div><dt>Renda formal</dt><dd>R$ {{ p.renda_formal }}{% if p.situacao_renda_formal %} · {{ p.get_situacao_renda_formal_display }}{% endif %}</dd></div>{% endif %}
+  {% if p.renda_informal is not None %}<div><dt>Renda informal</dt><dd>R$ {{ p.renda_informal }}{% if p.situacao_renda_informal %} · {{ p.get_situacao_renda_informal_display }}{% endif %}</dd></div>{% endif %}
+  <div><dt>Renda total</dt><dd>R$ {{ p.renda_total }}</dd></div>
+  {% if p.ramo_atividade %}<div><dt>Ramo de atividade</dt><dd>{{ p.get_ramo_atividade_display }}</dd></div>{% endif %}
+  {% if p.empregador %}<div><dt>Empregador</dt><dd>{{ p.empregador }}{% if p.tempo_servico_anos is not None %} · {{ p.tempo_servico_anos }} ano{{ p.tempo_servico_anos|pluralize }}{% endif %}</dd></div>{% endif %}
+</dl>

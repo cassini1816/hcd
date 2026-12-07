@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block titulo %}Família {{ familia.codigo_familiar }}{% endblock %}
+{% block conteudo %}
+<p class="trilha"><a href="{% url 'familias:lista' %}">← Famílias</a></p>
+<div class="cabecalho">
+  <h1>Família {{ familia.codigo_familiar }}</h1>
+  <a class="botao botao--primario" href="{% url 'familias:editar' familia.pk %}">✏️ Editar</a>
+</div>
+
+<dl class="dados dados--resumo">
+  <div><dt>Assentamento</dt><dd><a href="{% url 'assentamentos:detalhe' familia.assentamento.pk %}">{{ familia.assentamento }}</a></dd></div>
+  <div><dt>Moradores</dt><dd>{{ familia.quantidade_moradores }}</dd></div>
+  <div><dt>Renda familiar (titular e cônjuge)</dt><dd>R$ {{ familia.renda_familiar }}</dd></div>
+  <div><dt>Cadastrada em</dt><dd>{{ familia.data_cadastro|date:"d/m/Y H:i" }} · atualizada em {{ familia.data_atualizacao|date:"d/m/Y H:i" }}</dd></div>
+</dl>
+
+<h2>1. Responsável familiar</h2>
+{% with p=familia.responsavel %}{% if p %}{% include "familias/_pessoa_dados.html" %}{% endif %}{% endwith %}
+<dl class="dados">
+  <div><dt>Endereço</dt><dd>{{ familia.endereco }}, {{ familia.numero }}{% if familia.complemento %} – {{ familia.complemento }}{% endif %} · {{ familia.bairro }} · {{ familia.assentamento.municipio }}{% if familia.cep %} · CEP {{ familia.cep }}{% endif %}</dd></div>
+  <div><dt>Tempo de residência</dt><dd>{{ familia.tempo_residencia_imovel }} ano{{ familia.tempo_residencia_imovel|pluralize }} no imóvel · {{ familia.tempo_residencia_municipio }} no município</dd></div>
+  <div><dt>Celular</dt><dd>{{ familia.celular }}</dd></div>
+  {% if familia.telefone_fixo %}<div><dt>Telefone fixo</dt><dd>{{ familia.telefone_fixo }}</dd></div>{% endif %}
+  {% if familia.telefone_recado %}<div><dt>Recado</dt><dd>{{ familia.telefone_recado }}{% if familia.falar_com %} (falar com {{ familia.falar_com }}){% endif %}</dd></div>{% endif %}
+  {% if familia.email %}<div><dt>E-mail</dt><dd>{{ familia.email }}</dd></div>{% endif %}
+  <div><dt>Autoriza e-mail e SMS</dt><dd>{{ familia.autoriza_contato|yesno:"Sim,Não" }}</dd></div>
+  <div><dt>Interesse por</dt><dd>{{ familia.get_interesse_display }}</dd></div>
+</dl>
+
+<h2>2. Cônjuge</h2>
+{% with p=familia.conjuge %}{% if p %}{% include "familias/_pessoa_dados.html" %}{% else %}<p class="vazio">Sem cônjuge cadastrado.</p>{% endif %}{% endwith %}
+
+<h2>3. Composição familiar ({{ familia.componentes|length }})</h2>
+{% for p in familia.componentes %}
+  <h3>{{ p.nome_exibicao }}</h3>
+  {% include "familias/_pessoa_dados.html" %}
+{% empty %}
+  <p class="vazio">Nenhuma outra pessoa cadastrada.</p>
+{% endfor %}
+
+<h2>4. Condições de moradia</h2>
+<dl class="dados">
+  <div><dt>Procedência</dt><dd>{{ familia.get_procedencia_display }}</dd></div>
+  <div><dt>Situação da propriedade</dt><dd>{{ familia.get_situacao_propriedade_display|default:"Não informada" }}{% if familia.valor_aluguel is not None %} · aluguel R$ {{ familia.valor_aluguel }}{% endif %}</dd></div>
+  <div><dt>Quartos / cômodos</dt><dd>{{ familia.num_quartos|default:"–" }} / {{ familia.num_comodos|default:"–" }}</dd></div>
+  <div><dt>Tipo de construção</dt><dd>{{ familia.get_tipo_construcao_display|default:"Não informado" }}{% if familia.tipo_construcao_outro %} ({{ familia.tipo_construcao_outro }}){% endif %}</dd></div>
+  <div><dt>Fonte de energia</dt><dd>{{ familia.get_fonte_energia_display|default:"Não informada" }}</dd></div>
+  <div><dt>Abastecimento de água</dt><dd>{{ familia.get_abastecimento_agua_display|default:"Não informado" }}</dd></div>
+  <div><dt>Rede de esgoto · coleta de lixo · recicláveis</dt><dd>{{ familia.rede_esgoto|yesno:"Sim,Não" }} · {{ familia.coleta_lixo|yesno:"Sim,Não" }} · {{ familia.separacao_reciclaveis|yesno:"Sim,Não" }}</dd></div>
+  <div><dt>Banheiro interno</dt><dd>{{ familia.banheiro_interno|yesno:"Sim,Não,Não informado" }}</dd></div>
+  <div><dt>Reaproveitamento de materiais</dt><dd>{{ familia.reaproveitamento_materiais|yesno:"Sim,Não" }}</dd></div>
+  <div><dt>Conservação da casa</dt><dd>{{ familia.get_conservacao_display|default:"Não informada" }}</dd></div>
+  <div><dt>BPC</dt><dd>{% if familia.recebe_bpc %}Sim · R$ {{ familia.valor_bpc }}{% else %}Não{% endif %}</dd></div>
+  <div><dt>Bolsa Família</dt><dd>{% if familia.recebe_bolsa_familia %}Sim · R$ {{ familia.valor_bolsa_familia }}{% else %}Não{% endif %}</dd></div>
+  {% if familia.outro_beneficio %}<div><dt>Outro benefício</dt><dd>{{ familia.outro_beneficio }} · R$ {{ familia.valor_outro_beneficio }}</dd></div>{% endif %}
+  <div><dt>Área de risco / insalubre / desabrigado</dt><dd>{{ familia.area_risco|yesno:"⚠️ Sim,Não" }}</dd></div>
+  <div><dt>Declaração de bens</dt><dd>{{ familia.get_declaracao_bens_display }}</dd></div>
+</dl>
+{% endblock %}

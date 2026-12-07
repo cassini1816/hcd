@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}Famílias{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>Famílias</h1>
+  <a class="botao botao--primario" href="{% url 'familias:nova' %}">➕ Cadastrar família</a>
+</div>
+
+<form method="get" class="busca" role="search"
+      hx-get="{% url 'familias:lista' %}" hx-trigger="input changed delay:300ms from:#busca, search from:#busca, change from:#filtro-assentamento"
+      hx-target="#resultados" hx-push-url="true">
+  <label for="busca">Buscar por código familiar, nome ou CPF do responsável</label>
+  <div class="busca__linha">
+    <input type="search" id="busca" name="q" value="{{ busca }}" autocomplete="off">
+    <button type="submit" class="botao">🔎 Buscar</button>
+  </div>
+  <label for="filtro-assentamento">Assentamento</label>
+  <select id="filtro-assentamento" name="assentamento">
+    <option value="">Todos os assentamentos</option>
+    {% for a in assentamentos %}
+    <option value="{{ a.pk }}" {% if assentamento_id == a.pk|stringformat:'d' %}selected{% endif %}>{{ a.nome }} ({{ a.municipio }})</option>
+    {% endfor %}
+  </select>
+</form>
+
+<div id="resultados" aria-live="polite">
+  {% include "familias/_resultados.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{# Grupo de caixas de seleção ou opções (checkbox múltiplo / radio): fieldset + legend. #}
+<fieldset class="campo campo--grupo{% if campo.errors %} campo--erro{% endif %}"{% if depende %} data-depende="{{ depende }}"{% endif %}
+          aria-describedby="{{ campo.auto_id }}-ajuda {{ campo.auto_id }}-erro">
+  <legend>
+    {{ campo.label }}
+    {% if campo.field.required %}<span class="obrigatorio">(obrigatório)</span>{% else %}<span class="opcional">(opcional)</span>{% endif %}
+  </legend>
+  <div class="opcoes{% if colunas %} opcoes--colunas{% endif %}">
+    {% for opcao in campo %}
+    <label class="opcao" for="{{ opcao.id_for_label }}">{{ opcao.tag }} <span>{{ opcao.choice_label }}</span></label>
+    {% endfor %}
+  </div>
+  <p class="campo__ajuda" id="{{ campo.auto_id }}-ajuda">{{ campo.help_text }}</p>
+  <p class="campo__erro" id="{{ campo.auto_id }}-erro" data-erro-campo="{{ campo.html_name }}">{% for erro in campo.errors %}⚠️ {{ erro }} {% endfor %}</p>
+</fieldset>

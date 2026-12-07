@@ -1,0 +1,25 @@
+<p class="contagem">{{ pagina.paginator.count }} família{{ pagina.paginator.count|pluralize }} encontrada{{ pagina.paginator.count|pluralize }}{% if busca %} para “{{ busca }}”{% endif %}.</p>
+{% if pagina.object_list %}
+<table class="tabela">
+  <thead>
+    <tr><th scope="col">Código</th><th scope="col">Responsável</th><th scope="col">Moradores</th><th scope="col">Assentamento</th><th scope="col"><span class="sr-only">Ações</span></th></tr>
+  </thead>
+  <tbody>
+  {% for f in pagina %}
+    <tr>
+      <td data-rotulo="Código"><strong>{{ f.codigo_familiar }}</strong></td>
+      <td data-rotulo="Responsável">{{ f.responsavel.nome_exibicao|default:"—" }}</td>
+      <td data-rotulo="Moradores">{{ f.quantidade_moradores }}</td>
+      <td data-rotulo="Assentamento">{{ f.assentamento.nome }}</td>
+      <td class="tabela__acoes">
+        <a class="botao" href="{% url 'familias:detalhe' f.pk %}">Consultar <span class="sr-only">família {{ f.codigo_familiar }}</span></a>
+        <a class="botao" href="{% url 'familias:editar' f.pk %}">✏️ Editar <span class="sr-only">família {{ f.codigo_familiar }}</span></a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% include "includes/paginacao.html" %}
+{% else %}
+<p class="vazio">Nenhuma família encontrada.</p>
+{% endif %}
