@@ -1,0 +1,18 @@
+# Configuração da medição de cobertura de testes (coverage.py).
+# Mede o código da aplicação; ficam de fora o que não é lógica escrita por nós
+# (migrações geradas pelo Django, ambiente virtual) e os próprios arquivos de teste.
+[run]
+source = .
+branch = True
+omit =
+    .venv/*
+    */migrations/*
+    */tests.py
+    */test_*.py
+    manage.py
+    config/asgi.py
+    config/wsgi.py
+
+[report]
+show_missing = True
+skip_empty = True
