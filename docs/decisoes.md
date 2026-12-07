@@ -1,0 +1,88 @@
+# Registro de decisões
+
+A especificação diz que "qualquer alteração de escopo, modelo de dados, arquitetura ou tecnologia deverá ser registrada e justificada". Este arquivo registra essas alterações.
+
+---
+
+## D1 — Coleta offline incluída no MVP
+
+**Data:** 07/12/2026
+
+**Especificação original:** a seção 3.1 deixa a sincronização offline fora do escopo, e a seção 17 a coloca como evolução futura.
+
+**Decisão:** o MVP passa a incluir cadastro offline com sincronização posterior.
+
+**Justificativa:** os assentamentos irregulares costumam ter pouca ou nenhuma cobertura de dados móveis, e é ali que o técnico está quando faz o cadastro. Sem o modo offline, o fluxo real seria preencher no papel e digitar depois, o que dobra o trabalho e aumenta os erros.
+
+**Como foi feito:**
+- Um *service worker* (`static/js/sw.js`) guarda as telas e os arquivos.
+- `static/js/offline.js` coloca os cadastros numa fila (IndexedDB) e envia cada um a `POST /sincronizar/`.
+- O servidor valida com **os mesmos formulários** das telas online (`familias/cadastro.py`). Nenhuma regra de negócio fica duplicada no navegador.
+- Cada registro tem um `uuid` gerado no aparelho, o que torna o reenvio idempotente: enviar o mesmo item duas vezes não duplica o cadastro.
+- Assentamentos são enviados antes das famílias, porque uma família pode depender de um assentamento criado offline.
+
+**Impacto no modelo:** o campo `uuid` foi adicionado a Assentamento e Família.
+
+**Limitações conhecidas:**
+- Se duas pessoas editarem a mesma família, uma delas offline, vale o último envio (*last write wins*).
+- O mapa de fundo só aparece sem internet nas áreas já vistas com conexão.
+- O modo offline exige HTTPS ou `localhost`.
+
+---
+
+## D2 — Campos do Cadastro de Pretendentes da Cohapar
+
+**Data:** 07/12/2026
+
+**Especificação original:** a seção 2.2 previa uma família com poucos campos (código, responsável, quantidade de moradores, renda e situação ocupacional). A seção 3.1 excluía o cadastro individual dos moradores, e a seção 10 pedia coleta mínima, sem CPF de todos os moradores.
+
+**Decisão:** o cadastro de família reproduz os campos do *Cadastro de Pretendentes* da Cohapar (sistema `pretendentesOnline`), conferidos nas telas do sistema em 07/12/2026:
+
+| Etapa Cohapar | Onde fica no MVP |
+|---|---|
+| 1. Informações do responsável familiar | `Pessoa(papel=responsavel)`, mais o endereço e o contato em `Familia` |
+| 2. Informações do cônjuge | `Pessoa(papel=conjuge)`, opcional |
+| 3. Composição familiar | `Pessoa(papel=componente)`, de 0 a N |
+| 4. Condições de moradia e declaração de bens | campos de moradia e benefícios em `Familia` |
+
+**Justificativa:** com os mesmos dados do sistema oficial, o levantamento em campo pode alimentar o cadastro habitacional sem que a família tenha de ser entrevistada de novo.
+
+**O que ficou de fora, e por quê:**
+- *Senha, confirmação de senha e captcha:* pertencem ao autoatendimento do cidadão. Aqui quem acessa é o técnico autenticado.
+- *Confirmação de e-mail:* serve para evitar erro de digitação no autoatendimento e é desnecessária com o técnico.
+- *Escolha de empreendimento:* depende da oferta de cada município e é uma decisão da família no portal, não do levantamento.
+- *Cidade:* vem do município do assentamento.
+
+**Adaptações:**
+- `quantidade_moradores` e `renda_familiar` agora são **calculados**: moradores são todas as pessoas cadastradas, e a renda familiar é a do titular mais a do cônjuge, como na tela da Cohapar.
+- O campo `situacao_ocupacional` da família foi substituído pela situação da renda formal e informal de cada pessoa, como na Cohapar.
+- DDD e número viraram um único campo de telefone, validado com 10 ou 11 dígitos.
+
+**[CONFERIR] Listas de opções:** as telas mostram os rótulos, mas não o conteúdo de todas as listas suspensas, como gênero, escolaridade, estado civil, situação da propriedade, tipo de construção, energia e água. Elas foram montadas a partir de padrões públicos (IBGE e CadÚnico), estão em `familias/opcoes.py` e precisam ser conferidas com o sistema da Cohapar.
+
+**Impacto LGPD:** o cadastro passa a ter dados pessoais de todos os moradores e **dados sensíveis**: raça/cor e deficiência (art. 5º, II). Antes de qualquer uso com dados reais, é preciso:
+1. definir com a Cohapar a base legal (provavelmente execução de políticas públicas, arts. 7º, III e 11, II, b);
+2. definir perfis de acesso (hoje qualquer técnico autenticado vê todas as famílias);
+3. definir a retenção e o descarte, inclusive dos dados que ficam nos aparelhos;
+4. elaborar o relatório de impacto (RIPD), se a Cohapar entender necessário.
+
+**Medidas já implementadas:**
+- autenticação obrigatória;
+- proteção CSRF, inclusive na sincronização;
+- escape de conteúdo;
+- `.env` fora do repositório;
+- limpeza das páginas guardadas ao sair;
+- somente dados fictícios nos testes e no comando `popular_demo`.
+
+---
+
+## D3 — Valores de "situação" do assentamento
+
+Os valores de status, conforme a seção 2.1, que pede valores "simples e documentados":
+
+| Valor | Significado |
+|---|---|
+| `identificado` | área conhecida, cadastramento ainda não iniciado |
+| `em_cadastramento` | equipe em campo cadastrando famílias |
+| `cadastrado` | cadastramento das famílias concluído |
+| `em_intervencao` | área com intervenção habitacional ou social em andamento |
