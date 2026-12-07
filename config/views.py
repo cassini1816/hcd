@@ -1,11 +1,15 @@
 """Páginas gerais e suporte ao modo offline (PWA + sincronização)."""
+import hashlib
 import json
 import uuid as uuidlib
+from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
-from django.http import FileResponse, JsonResponse, QueryDict
+from django.http import HttpResponse, JsonResponse, QueryDict
 from django.shortcuts import render
+from django.templatetags.static import static
+from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
@@ -33,11 +37,45 @@ def offline(request):
     return render(request, "offline.html")
 
 
+ARQUIVO_SW = settings.BASE_DIR / "static" / "js" / "sw.js"
+
+# Telas guardadas para uso offline logo após o login (nomes de rota, não URLs).
+PAGINAS_OFFLINE = [
+    "home", "assentamentos:lista", "assentamentos:novo", "assentamentos:mapa_json",
+    "familias:lista", "familias:nova", "pendencias", "offline",
+]
+# Rotas que nunca vão para o cache (autenticação, escrita, administração).
+NUNCA_GUARDAR = ["admin:index", "login", "logout", "sincronizar", "service_worker"]
+
+
+def configuracao_service_worker():
+    """Gera a configuração do service worker a partir das rotas e dos arquivos reais.
+
+    Antes, as listas eram escritas à mão em sw.js e já tinham ficado desatualizadas
+    (faltava static/js/cadastro.js). A versão do cache é um hash do conteúdo: qualquer
+    mudança em um arquivo estático ou no próprio sw.js renova o cache nos aparelhos.
+    """
+    pasta = Path(settings.STATICFILES_DIRS[0])
+    arquivos = sorted(p for p in pasta.rglob("*") if p.is_file() and p != ARQUIVO_SW)
+    resumo = hashlib.sha256()
+    for caminho in [*arquivos, ARQUIVO_SW]:
+        resumo.update(caminho.read_bytes())
+    return {
+        "versao": resumo.hexdigest()[:12],
+        "estaticos": [static(p.relative_to(pasta).as_posix()) for p in arquivos] + [reverse("manifest")],
+        "paginas": [reverse(nome) for nome in PAGINAS_OFFLINE],
+        "nuncaGuardar": [reverse(nome) for nome in NUNCA_GUARDAR],
+    }
+
+
 @never_cache
 def service_worker(request):
     # Servido na raiz para que o escopo do service worker seja o site todo.
-    response = FileResponse(open(settings.BASE_DIR / "static" / "js" / "sw.js", "rb"),
-                            content_type="application/javascript")
+    conteudo = (
+        f"self.COHAPAR = {json.dumps(configuracao_service_worker())};\n"
+        + ARQUIVO_SW.read_text(encoding="utf-8")
+    )
+    response = HttpResponse(conteudo, content_type="application/javascript; charset=utf-8")
     response["Service-Worker-Allowed"] = "/"
     return response
 

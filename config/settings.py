@@ -91,6 +91,16 @@ else:
         }
     }
 
+# Cache no próprio banco: compartilhado entre processos, então o limite de
+# tentativas de login (config/login.py) vale mesmo com vários workers em produção.
+# Criar a tabela uma vez com: python manage.py createcachetable
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "cache_django",
+    }
+}
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},

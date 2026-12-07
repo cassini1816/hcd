@@ -57,6 +57,7 @@ python -c "from django.core.management.utils import get_random_secret_key as g; 
 
 ```bash
 python manage.py migrate
+python manage.py createcachetable     # tabela usada pelo limite de tentativas de login
 python manage.py createsuperuser      # seu usuário de acesso
 python manage.py popular_demo         # opcional: dados FICTÍCIOS para demonstração
 python manage.py runserver
@@ -64,11 +65,22 @@ python manage.py runserver
 
 Acesse <http://localhost:8000> e entre com o usuário criado. Novos técnicos podem ser cadastrados em `/admin/`.
 
-### Testes
+### Testes e cobertura
 
 ```bash
-python manage.py test
+python manage.py test                         # roda todos os testes
+
+pip install -r requirements-dev.txt           # uma vez: instala o coverage
+coverage run manage.py test                   # roda os testes medindo a cobertura
+coverage report                               # tabela por arquivo (linhas + ramificações)
+coverage html                                 # relatório navegável em htmlcov/index.html
 ```
+
+A configuração está em `.coveragerc`. A medição inclui as ramificações (`branch = True`), ou seja, verifica se cada `if` foi exercitado nos dois sentidos. Ficam de fora as migrações geradas pelo Django e os próprios arquivos de teste.
+
+Os testes são de dois tipos:
+- **Unitários:** validadores de CPF, NIS e telefone, regra da renda, versionamento do modelo e limite de login.
+- **De integração:** passam pelas URLs, views, formulários e banco. Cobrem cadastro, edição, sincronização offline, conflito de versão, CSRF e acesso sem login.
 
 Os testes cobrem as validações, a unicidade do código familiar e do CPF do responsável, o vínculo com o assentamento, a atualização, a sincronização offline (idempotência, erros, CSRF, sessão) e o escape de conteúdo malicioso.
 

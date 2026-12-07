@@ -7,6 +7,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.vary import vary_on_headers
 
+from config.concorrencia import ConflitoDeVersao
+
 from .forms import AssentamentoForm
 from .models import Assentamento
 
@@ -51,13 +53,18 @@ def detalhe(request, pk):
     return render(request, "assentamentos/detalhe.html", {"assentamento": assentamento, "familias": familias})
 
 
+def _gravar(form, usuario):
+    assentamento = form.save(commit=False)
+    assentamento.registrar_autoria(usuario)
+    assentamento.save()
+    return assentamento
+
+
 @login_required
 def novo(request):
     form = AssentamentoForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        assentamento = form.save(commit=False)
-        assentamento.registrar_autoria(request.user)
-        assentamento.save()
+        assentamento = _gravar(form, request.user)
         messages.success(request, f"Assentamento “{assentamento.nome}” cadastrado.")
         return redirect("assentamentos:detalhe", pk=assentamento.pk)
     return render(request, "assentamentos/form.html", {"form": form, "titulo": "Cadastrar assentamento"})
@@ -68,11 +75,13 @@ def editar(request, pk):
     assentamento = get_object_or_404(Assentamento, pk=pk)
     form = AssentamentoForm(request.POST or None, instance=assentamento)
     if request.method == "POST" and form.is_valid():
-        assentamento = form.save(commit=False)
-        assentamento.registrar_autoria(request.user)
-        assentamento.save()
-        messages.success(request, "Assentamento atualizado.")
-        return redirect("assentamentos:detalhe", pk=assentamento.pk)
+        try:
+            _gravar(form, request.user)
+        except ConflitoDeVersao as conflito:
+            form.add_error(None, conflito.mensagem)
+        else:
+            messages.success(request, "Assentamento atualizado.")
+            return redirect("assentamentos:detalhe", pk=assentamento.pk)
     return render(
         request, "assentamentos/form.html",
         {"form": form, "titulo": "Editar assentamento", "assentamento": assentamento},

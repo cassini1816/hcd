@@ -5,9 +5,10 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from config.auditoria import Auditavel
+from config.concorrencia import Versionado
 
 
-class Assentamento(Auditavel):
+class Assentamento(Auditavel, Versionado):
     class Status(models.TextChoices):
         IDENTIFICADO = "identificado", "Identificado"
         EM_CADASTRAMENTO = "em_cadastramento", "Em cadastramento"
