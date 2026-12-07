@@ -8,43 +8,20 @@
  *  - imagens do mapa (OSM) ...... cache primeiro, com limite de quantidade
  *  - POST, admin, login, HTMX ... sempre pela rede (nunca guardados)
  *
- * Ao mudar arquivos estáticos, aumente VERSAO para renovar o cache.
+ * A configuração (versão, arquivos e páginas) é gerada pelo servidor e
+ * injetada em self.COHAPAR antes deste código (config/views.py: service_worker).
+ * A versão é um hash do conteúdo dos arquivos: muda sozinha quando algo muda.
  */
-const VERSAO = "v2";
+const {
+  versao: VERSAO,
+  estaticos: ESTATICOS,   // todos os arquivos de static/ (exceto este)
+  paginas: PAGINAS,       // telas que devem funcionar offline mesmo sem terem sido abertas
+  nuncaGuardar: NUNCA_GUARDAR,
+} = self.COHAPAR;
 const CACHE_ESTATICO = `cohapar-estatico-${VERSAO}`;
 const CACHE_PAGINAS = "cohapar-paginas"; // apagado ao sair do sistema (offline.js)
 const CACHE_MAPA = "cohapar-mapa";
 const LIMITE_IMAGENS_MAPA = 1500;
-
-const ESTATICOS = [
-  "/static/css/app.css",
-  "/static/js/offline.js",
-  "/static/js/mapa.js",
-  "/static/img/icone.svg",
-  "/static/vendor/htmx.min.js",
-  "/static/vendor/leaflet/leaflet.js",
-  "/static/vendor/leaflet/leaflet.css",
-  "/static/vendor/leaflet/images/marker-icon.png",
-  "/static/vendor/leaflet/images/marker-icon-2x.png",
-  "/static/vendor/leaflet/images/marker-shadow.png",
-  "/static/vendor/leaflet/images/layers.png",
-  "/static/vendor/leaflet/images/layers-2x.png",
-  "/manifest.webmanifest",
-];
-
-// Telas que devem funcionar offline mesmo sem terem sido abertas antes.
-const PAGINAS = [
-  "/",
-  "/assentamentos/",
-  "/assentamentos/novo/",
-  "/assentamentos/mapa.json",
-  "/familias/",
-  "/familias/nova/",
-  "/pendencias/",
-  "/offline/",
-];
-
-const NUNCA_GUARDAR = ["/admin/", "/entrar/", "/sair/", "/sincronizar/", "/sw.js"];
 
 async function guardarPaginas() {
   const cache = await caches.open(CACHE_PAGINAS);

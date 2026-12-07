@@ -87,3 +87,33 @@ class CorridaTestCase(TestCase):
                                  data=json.dumps({"tipo": "assentamento", "uuid": str(item), "dados": dados}))
             self.assertEqual(r.status_code, 200)
         self.assertEqual(Assentamento.objects.filter(uuid=item).count(), 1)
+
+
+class ServiceWorkerTestCase(TestCase):
+    """O service worker recebe do servidor a lista de arquivos e páginas para uso offline."""
+
+    def configuracao(self):
+        corpo = self.client.get("/sw.js").content.decode()
+        primeira_linha = corpo.split("\n", 1)[0]
+        return json.loads(primeira_linha.removeprefix("self.COHAPAR = ").removesuffix(";"))
+
+    def test_inclui_todos_os_scripts_inclusive_o_do_cadastro(self):
+        estaticos = self.configuracao()["estaticos"]
+        for arquivo in ("/static/js/cadastro.js", "/static/js/offline.js", "/static/css/app.css",
+                        "/static/vendor/leaflet/leaflet.js", "/manifest.webmanifest"):
+            self.assertIn(arquivo, estaticos)
+        self.assertNotIn("/static/js/sw.js", estaticos)
+
+    def test_paginas_vem_das_rotas(self):
+        config = self.configuracao()
+        self.assertIn(reverse("familias:nova"), config["paginas"])
+        self.assertIn(reverse("sincronizar"), config["nuncaGuardar"])
+        self.assertIn(reverse("login"), config["nuncaGuardar"])
+
+    def test_versao_muda_quando_um_arquivo_muda(self):
+        antes = self.configuracao()["versao"]
+        self.assertEqual(antes, self.configuracao()["versao"])  # estável sem mudança
+        from config import views
+        original = views.ARQUIVO_SW.read_bytes()
+        with mock.patch("pathlib.Path.read_bytes", lambda p: original + b"//x" if p == views.ARQUIVO_SW else open(p, "rb").read()):
+            self.assertNotEqual(antes, self.configuracao()["versao"])
