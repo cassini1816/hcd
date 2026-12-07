@@ -16,6 +16,5 @@ urlpatterns = [
     path("sincronizar/", views.sincronizar, name="sincronizar"),
     path("sw.js", views.service_worker, name="service_worker"),
     path("manifest.webmanifest", views.manifest, name="manifest"),
-    path("saude/", views.healthcheck, name="healthcheck"),
     path("admin/", admin.site.urls),
 ]

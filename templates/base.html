@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
-<body{% if user.is_authenticated %} data-autenticado data-url-sincronizar="{% url 'sincronizar' %}"{% endif %}>
+<body{% if user.is_authenticated %} data-autenticado data-url-sincronizar="{% url 'sincronizar' %}" data-url-pendencias="{% url 'pendencias' %}"{% endif %}>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
   <header class="topo">

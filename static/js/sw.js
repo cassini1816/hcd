@@ -10,7 +10,7 @@
  *
  * Ao mudar arquivos estáticos, aumente VERSAO para renovar o cache.
  */
-const VERSAO = "v1";
+const VERSAO = "v2";
 const CACHE_ESTATICO = `cohapar-estatico-${VERSAO}`;
 const CACHE_PAGINAS = "cohapar-paginas"; // apagado ao sair do sistema (offline.js)
 const CACHE_MAPA = "cohapar-mapa";

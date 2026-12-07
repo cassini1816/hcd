@@ -18,6 +18,7 @@
   const CHAVE_AVISO = "cohapar-aviso";
   const TEMPO_LIMITE_MS = 15000;
   const URL_SINCRONIZAR = document.body.dataset.urlSincronizar;
+  const URL_PENDENCIAS = document.body.dataset.urlPendencias;
 
   // ---------------------------------------------------------------- IndexedDB
   function abrirDB() {
@@ -273,7 +274,7 @@
         : "📴 Sem conexão. O cadastro foi guardado neste aparelho e será enviado quando a internet voltar.";
       if (pendenteId || form.dataset.uuid) {
         avisarNaProximaPagina(motivo, "info");
-        location.assign("/pendencias/");
+        location.assign(URL_PENDENCIAS);
         return;
       }
       // Cadastro novo: limpa o formulário para o próximo, mantendo o assentamento escolhido.

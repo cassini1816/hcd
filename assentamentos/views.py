@@ -4,6 +4,7 @@ from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.vary import vary_on_headers
 
 from .forms import AssentamentoForm
@@ -36,7 +37,7 @@ def mapa_json(request):
             "municipio": a.municipio,
             "lat": float(a.latitude),
             "lng": float(a.longitude),
-            "url": f"/assentamentos/{a.pk}/",
+            "url": reverse("assentamentos:detalhe", args=[a.pk]),
         }
         for a in Assentamento.objects.exclude(latitude=None).exclude(longitude=None)
     ]

@@ -4,7 +4,7 @@ import uuid as uuidlib
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
-from django.http import FileResponse, HttpResponse, JsonResponse, QueryDict
+from django.http import FileResponse, JsonResponse, QueryDict
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
@@ -90,7 +90,3 @@ def sincronizar(request):
     if erros:
         return JsonResponse({"ok": False, "erro": "validacao", "erros": erros}, status=422)
     return JsonResponse({"ok": True, "url": url})
-
-
-def healthcheck(request):
-    return HttpResponse("ok", content_type="text/plain")
