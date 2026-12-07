@@ -50,8 +50,10 @@ class CadastroFamilia:
             self._erros_gerais = ["O mesmo CPF foi informado para mais de uma pessoa desta família."]
 
     @transaction.atomic
-    def save(self):
-        familia = self.familia_form.save()
+    def save(self, usuario=None):
+        familia = self.familia_form.save(commit=False)
+        familia.registrar_autoria(usuario)
+        familia.save()
 
         responsavel = self.responsavel_form.save(commit=False)
         responsavel.familia, responsavel.papel = familia, Pessoa.Papel.RESPONSAVEL

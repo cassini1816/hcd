@@ -42,7 +42,8 @@ def lista(request):
 
 @login_required
 def detalhe(request, pk):
-    familia = get_object_or_404(Familia.objects.select_related("assentamento").prefetch_related("pessoas"), pk=pk)
+    familia = get_object_or_404(
+        Familia.objects.select_related("assentamento", "criado_por", "atualizado_por").prefetch_related("pessoas"), pk=pk)
     return render(request, "familias/detalhe.html", {"familia": familia})
 
 
@@ -67,7 +68,7 @@ def nova(request):
         inicial["assentamento"] = Assentamento.objects.filter(uuid=uuid).first()
     cadastro = CadastroFamilia(request.POST or None, initial=inicial)
     if request.method == "POST" and cadastro.is_valid():
-        familia = cadastro.save()
+        familia = cadastro.save(request.user)
         messages.success(request, f"Família {familia.codigo_familiar} cadastrada.")
         return redirect("familias:detalhe", pk=familia.pk)
     return _formulario(request, cadastro, "Cadastrar família")
@@ -78,7 +79,7 @@ def editar(request, pk):
     familia = get_object_or_404(Familia.objects.prefetch_related("pessoas"), pk=pk)
     cadastro = CadastroFamilia(request.POST or None, instance=familia)
     if request.method == "POST" and cadastro.is_valid():
-        cadastro.save()
+        cadastro.save(request.user)
         messages.success(request, "Cadastro da família atualizado.")
         return redirect("familias:detalhe", pk=familia.pk)
     return _formulario(request, cadastro, f"Editar família {familia.codigo_familiar}", familia)

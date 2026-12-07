@@ -297,3 +297,27 @@ class RendaTestCase(BaseTestCase):
         dados["comp-TOTAL_FORMS"] = "1"
         self.client.post(reverse("familias:nova"), dados)
         self.assertEqual(Familia.objects.get().componentes[0].renda_total, Decimal("0"))
+
+
+class AutoriaTestCase(BaseTestCase):
+    """Quem cadastrou e quem alterou ficam registrados (LGPD, art. 6º, X)."""
+
+    def test_cadastro_e_edicao_registram_os_usuarios(self):
+        self.client.post(reverse("familias:nova"), dados_familia(self.assentamento))
+        familia = Familia.objects.get()
+        tecnico = User.objects.get(username="tecnico")
+        self.assertEqual((familia.criado_por, familia.atualizado_por), (tecnico, tecnico))
+
+        outra = User.objects.create_user("outra_tecnica", password="senha-de-teste-123")
+        self.client.force_login(outra)
+        self.client.post(reverse("familias:editar", args=[familia.pk]), dados_familia(self.assentamento))
+        familia.refresh_from_db()
+        self.assertEqual((familia.criado_por, familia.atualizado_por), (tecnico, outra))
+
+    def test_sincronizacao_offline_registra_o_usuario(self):
+        self.client.post(
+            reverse("sincronizar"), content_type="application/json",
+            data=json.dumps({"tipo": "assentamento", "uuid": str(uuid.uuid4()),
+                             "dados": {"nome": "A", "municipio": "B", "status": "identificado"}}),
+        )
+        self.assertEqual(Assentamento.objects.get(nome="A").criado_por.username, "tecnico")

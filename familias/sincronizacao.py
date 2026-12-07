@@ -5,7 +5,7 @@ from .cadastro import CadastroFamilia
 from .models import Familia
 
 
-def sincronizar(item_uuid, dados):
+def sincronizar(item_uuid, dados, usuario):
     """Cria ou atualiza pelo uuid gerado no aparelho. Retorna (url, None) ou (None, erros)."""
     instancia = Familia.objects.filter(uuid=item_uuid).prefetch_related("pessoas").first()
     cadastro = CadastroFamilia(dados, instance=instancia)
@@ -13,5 +13,5 @@ def sincronizar(item_uuid, dados):
         return None, cadastro.erros()
     if instancia is None:
         cadastro.familia_form.instance.uuid = item_uuid
-    familia = cadastro.save()
+    familia = cadastro.save(usuario)
     return reverse("familias:detalhe", args=[familia.pk]), None

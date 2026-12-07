@@ -12,7 +12,8 @@
   <div><dt>Situação</dt><dd>{{ assentamento.get_status_display }}</dd></div>
   <div><dt>Descrição</dt><dd>{{ assentamento.descricao|default:"Não informada"|linebreaksbr }}</dd></div>
   <div><dt>Coordenadas</dt><dd>{% if assentamento.tem_localizacao %}{{ assentamento.latitude }}, {{ assentamento.longitude }}{% else %}Não informadas{% endif %}</dd></div>
-  <div><dt>Cadastrado em</dt><dd>{{ assentamento.data_cadastro|date:"d/m/Y H:i" }}</dd></div>
+  <div><dt>Cadastrado</dt><dd>{{ assentamento.data_cadastro|date:"d/m/Y H:i" }}{% if assentamento.criado_por %} por {{ assentamento.criado_por.get_full_name|default:assentamento.criado_por.username }}{% endif %}</dd></div>
+  <div><dt>Última atualização</dt><dd>{{ assentamento.data_atualizacao|date:"d/m/Y H:i" }}{% if assentamento.atualizado_por %} por {{ assentamento.atualizado_por.get_full_name|default:assentamento.atualizado_por.username }}{% endif %}</dd></div>
 </dl>
 
 {% if assentamento.tem_localizacao %}

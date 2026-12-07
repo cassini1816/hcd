@@ -17,13 +17,14 @@ from django.core.validators import MinValueValidator
 from django.db import models
 
 from assentamentos.models import Assentamento
+from config.auditoria import Auditavel
 
 from . import opcoes
 
 DINHEIRO = {"max_digits": 10, "decimal_places": 2, "validators": [MinValueValidator(0)]}
 
 
-class Familia(models.Model):
+class Familia(Auditavel):
     uuid = models.UUIDField("identificador de sincronização", default=uuid.uuid4, unique=True, editable=False)
     # PROTECT: não é possível apagar um assentamento com famílias (vínculo territorial, seção 6.1).
     assentamento = models.ForeignKey(
@@ -89,7 +90,6 @@ class Familia(models.Model):
         "renda familiar (titular e cônjuge)", default=Decimal("0"), editable=False, **DINHEIRO,
     )
     data_cadastro = models.DateTimeField("data de cadastro", auto_now_add=True)
-    data_atualizacao = models.DateTimeField("última atualização", auto_now=True)
 
     class Meta:
         ordering = ["codigo_familiar"]

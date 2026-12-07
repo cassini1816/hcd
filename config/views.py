@@ -86,7 +86,7 @@ def sincronizar(request):
     except (ValueError, KeyError, TypeError):
         return JsonResponse({"ok": False, "erro": "requisicao_invalida"}, status=400)
 
-    url, erros = sincronizar_tipo(item_uuid, dados)
+    url, erros = sincronizar_tipo(item_uuid, dados, request.user)
     if erros:
         return JsonResponse({"ok": False, "erro": "validacao", "erros": erros}, status=422)
     return JsonResponse({"ok": True, "url": url})

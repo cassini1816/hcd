@@ -45,7 +45,7 @@ def mapa_json(request):
 
 @login_required
 def detalhe(request, pk):
-    assentamento = get_object_or_404(Assentamento, pk=pk)
+    assentamento = get_object_or_404(Assentamento.objects.select_related("criado_por", "atualizado_por"), pk=pk)
     familias = assentamento.familias.prefetch_related("pessoas")
     return render(request, "assentamentos/detalhe.html", {"assentamento": assentamento, "familias": familias})
 
@@ -54,7 +54,9 @@ def detalhe(request, pk):
 def novo(request):
     form = AssentamentoForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        assentamento = form.save()
+        assentamento = form.save(commit=False)
+        assentamento.registrar_autoria(request.user)
+        assentamento.save()
         messages.success(request, f"Assentamento “{assentamento.nome}” cadastrado.")
         return redirect("assentamentos:detalhe", pk=assentamento.pk)
     return render(request, "assentamentos/form.html", {"form": form, "titulo": "Cadastrar assentamento"})
@@ -65,7 +67,9 @@ def editar(request, pk):
     assentamento = get_object_or_404(Assentamento, pk=pk)
     form = AssentamentoForm(request.POST or None, instance=assentamento)
     if request.method == "POST" and form.is_valid():
-        form.save()
+        assentamento = form.save(commit=False)
+        assentamento.registrar_autoria(request.user)
+        assentamento.save()
         messages.success(request, "Assentamento atualizado.")
         return redirect("assentamentos:detalhe", pk=assentamento.pk)
     return render(

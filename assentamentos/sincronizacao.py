@@ -5,7 +5,7 @@ from .forms import AssentamentoForm
 from .models import Assentamento
 
 
-def sincronizar(item_uuid, dados):
+def sincronizar(item_uuid, dados, usuario):
     """Cria ou atualiza pelo uuid gerado no aparelho. Retorna (url, None) ou (None, erros)."""
     instancia = Assentamento.objects.filter(uuid=item_uuid).first()
     form = AssentamentoForm(dados, instance=instancia)
@@ -14,5 +14,6 @@ def sincronizar(item_uuid, dados):
     assentamento = form.save(commit=False)
     if instancia is None:
         assentamento.uuid = item_uuid
+    assentamento.registrar_autoria(usuario)
     assentamento.save()
     return reverse("assentamentos:detalhe", args=[assentamento.pk]), None

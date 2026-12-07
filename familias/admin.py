@@ -15,7 +15,12 @@ class FamiliaAdmin(admin.ModelAdmin):
     list_filter = ("assentamento__municipio", "situacao_propriedade", "area_risco")
     search_fields = ("codigo_familiar", "pessoas__nome", "pessoas__cpf")
     autocomplete_fields = ("assentamento",)
-    readonly_fields = ("uuid", "quantidade_moradores", "renda_familiar", "data_cadastro", "data_atualizacao")
+    readonly_fields = ("uuid", "quantidade_moradores", "renda_familiar", "data_cadastro", "data_atualizacao",
+                       "criado_por", "atualizado_por")
+
+    def save_model(self, request, obj, form, change):
+        obj.registrar_autoria(request.user)
+        super().save_model(request, obj, form, change)
     inlines = [PessoaInline]
 
     def save_related(self, request, form, formsets, change):
