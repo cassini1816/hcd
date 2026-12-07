@@ -4,10 +4,9 @@ Após LIMITE falhas para o mesmo usuário ou para o mesmo IP, novas tentativas
 ficam bloqueadas por BLOQUEIO_SEGUNDOS. A mensagem é a mesma exista ou não o
 usuário, para não revelar quais contas existem.
 
-Limitação: usa o cache padrão do Django (memória do processo). Em produção
-com mais de um processo, configure um cache compartilhado (ex.: Redis ou
-DatabaseCache) para o limite valer entre eles. Atrás de proxy, REMOTE_ADDR
-precisa ser o IP real do cliente.
+Os contadores ficam no cache do Django, configurado como DatabaseCache
+(settings.CACHES): compartilhado entre processos, então o limite vale com
+vários workers. Atrás de proxy, REMOTE_ADDR precisa ser o IP real do cliente.
 """
 from django.contrib.auth.views import LoginView
 from django.core.cache import cache

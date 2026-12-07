@@ -98,7 +98,6 @@ Itens identificados na auto-revisão que **não** foram corrigidos, com justific
 |---|---|---|---|
 | Os cadastros pendentes ficam **sem criptografia** no IndexedDB do aparelho. | Criptografar exige uma chave. Guardada no próprio aparelho, ela não protege contra quem tem o aparelho; derivada da senha, exige pedir a senha offline e pode gerar perda de dados se a senha for esquecida. É uma decisão de produto, não só técnica. | Ao sair, as páginas guardadas são apagadas. A fila só existe até a sincronização, e o aparelho deve ter bloqueio de tela (orientação à equipe). | Aparelhos institucionais com MDM e criptografia de disco, ou criptografia com chave derivada da senha (Web Crypto). |
 | Qualquer técnico autenticado vê e edita todas as famílias. | Os perfis de acesso dependem da política da Cohapar (seção 10 da especificação: "deverá ser definida antes da utilização de dados reais"). | Autenticação obrigatória e autoria registrada em cada alteração (D5). | Perfis por município ou equipe e permissões do Django por grupo. |
-| O limite de tentativas de login usa o cache em memória do processo. | Em desenvolvimento há um processo só. | Funciona na configuração atual. | Em produção, cache compartilhado (Redis ou `DatabaseCache`). |
 | Um conflito de edição só é **detectado**: não há tela para comparar e mesclar as versões. | A tela de mesclagem é cara para um MVP, e o conflito é raro. | Nada é gravado e a mensagem diz quem alterou e quando. A pessoa revisa e refaz a alteração. | Tela de comparação lado a lado. |
 | A lista de páginas guardadas para uso offline está escrita à mão em `sw.js`. | O service worker é um arquivo estático e não passa pelo template do Django. | O comentário no arquivo indica o que atualizar. | Gerar a lista no servidor (view que serve o `sw.js` com as rotas). |
 
@@ -114,3 +113,14 @@ Itens identificados na auto-revisão que **não** foram corrigidos, com justific
 | Segurança | Limite de tentativas de login (`config/login.py`). |
 | Refatoração | Regra única de renda em `Pessoa.calcular_renda_total()`. |
 | Legibilidade | Rotas pelo Django em vez de URLs escritas à mão, estado explícito em `CadastroFamilia` e remoção de código morto. |
+
+---
+
+## D6 — Correções pós-revisão
+
+| Item | Situação |
+|---|---|
+| Versão por data dependia do relógio e tinha uma janela entre a checagem e a gravação | **Corrigido:** a versão agora é um contador, gravado com `UPDATE ... WHERE versao = <lida>`. |
+| A lista offline do `sw.js` era escrita à mão (e faltava o `cadastro.js`) | **Corrigido:** o servidor gera a lista e a versão do cache vem de um hash do conteúdo. |
+| O limite de login usava a memória do processo | **Corrigido:** usa `DatabaseCache`, compartilhado entre processos. |
+| Cobertura de testes não era medida | **Corrigido:** `coverage` com cobertura de ramificações (ver README). |

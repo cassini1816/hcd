@@ -57,6 +57,7 @@ python -c "from django.core.management.utils import get_random_secret_key as g; 
 
 ```bash
 python manage.py migrate
+python manage.py createcachetable     # tabela usada pelo limite de tentativas de login
 python manage.py createsuperuser      # seu usuário de acesso
 python manage.py popular_demo         # opcional: dados FICTÍCIOS para demonstração
 python manage.py runserver
