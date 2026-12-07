@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.vary import vary_on_headers
 
 from assentamentos.models import Assentamento
+from config.concorrencia import ConflitoDeVersao
 
 from .cadastro import CadastroFamilia
 from .models import Familia, Pessoa
@@ -79,7 +80,11 @@ def editar(request, pk):
     familia = get_object_or_404(Familia.objects.prefetch_related("pessoas"), pk=pk)
     cadastro = CadastroFamilia(request.POST or None, instance=familia)
     if request.method == "POST" and cadastro.is_valid():
-        cadastro.save(request.user)
-        messages.success(request, "Cadastro da família atualizado.")
-        return redirect("familias:detalhe", pk=familia.pk)
+        try:
+            cadastro.save(request.user)
+        except ConflitoDeVersao as conflito:
+            cadastro.erros_gerais.append(conflito.mensagem)
+        else:
+            messages.success(request, "Cadastro da família atualizado.")
+            return redirect("familias:detalhe", pk=familia.pk)
     return _formulario(request, cadastro, f"Editar família {familia.codigo_familiar}", familia)

@@ -76,7 +76,7 @@ class ConcorrenciaAssentamentoTestCase(TestCase):
         usuario = User.objects.create_user("tecnico", password="senha-de-teste-123")
         self.client.force_login(usuario)
         a = Assentamento.objects.create(nome="Original", municipio="X")
-        versao_antiga = a.data_atualizacao.isoformat()
+        versao_antiga = str(a.versao)
         Assentamento.objects.filter(pk=a.pk).update(nome="Corrigido")
         a.refresh_from_db()
         a.save()  # gera nova versão

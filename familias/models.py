@@ -18,13 +18,14 @@ from django.db import models
 
 from assentamentos.models import Assentamento
 from config.auditoria import Auditavel
+from config.concorrencia import Versionado
 
 from . import opcoes
 
 DINHEIRO = {"max_digits": 10, "decimal_places": 2, "validators": [MinValueValidator(0)]}
 
 
-class Familia(Auditavel):
+class Familia(Auditavel, Versionado):
     uuid = models.UUIDField("identificador de sincronização", default=uuid.uuid4, unique=True, editable=False)
     # PROTECT: não é possível apagar um assentamento com famílias (vínculo territorial, seção 6.1).
     assentamento = models.ForeignKey(
