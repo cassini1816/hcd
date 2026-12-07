@@ -23,8 +23,9 @@ A especificação diz que "qualquer alteração de escopo, modelo de dados, arqu
 
 **Impacto no modelo:** o campo `uuid` foi adicionado a Assentamento e Família.
 
+**Concorrência (revisada na D5):** a versão inicial adotava *last write wins*. Na auto-revisão, isso foi trocado por controle de concorrência otimista.
+
 **Limitações conhecidas:**
-- Se duas pessoas editarem a mesma família, uma delas offline, vale o último envio (*last write wins*).
 - O mapa de fundo só aparece sem internet nas áreas já vistas com conexão.
 - O modo offline exige HTTPS ou `localhost`.
 
@@ -86,3 +87,30 @@ Os valores de status, conforme a seção 2.1, que pede valores "simples e docume
 | `em_cadastramento` | equipe em campo cadastrando famílias |
 | `cadastrado` | cadastramento das famílias concluído |
 | `em_intervencao` | área com intervenção habitacional ou social em andamento |
+
+---
+
+## D4 — Riscos aceitos no MVP (auto-revisão)
+
+Itens identificados na auto-revisão que **não** foram corrigidos, com justificativa:
+
+| Risco | Por que não agora | Mitigação atual | Caminho futuro |
+|---|---|---|---|
+| Os cadastros pendentes ficam **sem criptografia** no IndexedDB do aparelho. | Criptografar exige uma chave. Guardada no próprio aparelho, ela não protege contra quem tem o aparelho; derivada da senha, exige pedir a senha offline e pode gerar perda de dados se a senha for esquecida. É uma decisão de produto, não só técnica. | Ao sair, as páginas guardadas são apagadas. A fila só existe até a sincronização, e o aparelho deve ter bloqueio de tela (orientação à equipe). | Aparelhos institucionais com MDM e criptografia de disco, ou criptografia com chave derivada da senha (Web Crypto). |
+| Qualquer técnico autenticado vê e edita todas as famílias. | Os perfis de acesso dependem da política da Cohapar (seção 10 da especificação: "deverá ser definida antes da utilização de dados reais"). | Autenticação obrigatória e autoria registrada em cada alteração (D5). | Perfis por município ou equipe e permissões do Django por grupo. |
+| O limite de tentativas de login usa o cache em memória do processo. | Em desenvolvimento há um processo só. | Funciona na configuração atual. | Em produção, cache compartilhado (Redis ou `DatabaseCache`). |
+| Um conflito de edição só é **detectado**: não há tela para comparar e mesclar as versões. | A tela de mesclagem é cara para um MVP, e o conflito é raro. | Nada é gravado e a mensagem diz quem alterou e quando. A pessoa revisa e refaz a alteração. | Tela de comparação lado a lado. |
+| A lista de páginas guardadas para uso offline está escrita à mão em `sw.js`. | O service worker é um arquivo estático e não passa pelo template do Django. | O comentário no arquivo indica o que atualizar. | Gerar a lista no servidor (view que serve o `sw.js` com as rotas). |
+
+---
+
+## D5 — Mudanças da auto-revisão
+
+| Área | Mudança |
+|---|---|
+| Arquitetura | Controle de concorrência otimista (`config/concorrencia.py`): uma edição feita sobre uma versão antiga é recusada, em vez de apagar as alterações mais novas. |
+| Arquitetura | A sincronização de cada entidade saiu de `config/views.py` e foi para o próprio app (`*/sincronizacao.py`). |
+| Segurança / LGPD | Autoria: `criado_por`, `atualizado_por` e `data_atualizacao` (`config/auditoria.py`). |
+| Segurança | Limite de tentativas de login (`config/login.py`). |
+| Refatoração | Regra única de renda em `Pessoa.calcular_renda_total()`. |
+| Legibilidade | Rotas pelo Django em vez de URLs escritas à mão, estado explícito em `CadastroFamilia` e remoção de código morto. |

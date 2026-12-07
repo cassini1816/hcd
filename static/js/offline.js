@@ -18,6 +18,7 @@
   const CHAVE_AVISO = "cohapar-aviso";
   const TEMPO_LIMITE_MS = 15000;
   const URL_SINCRONIZAR = document.body.dataset.urlSincronizar;
+  const URL_PENDENCIAS = document.body.dataset.urlPendencias;
 
   // ---------------------------------------------------------------- IndexedDB
   function abrirDB() {
@@ -163,7 +164,8 @@
     const total = Number(dados["comp-TOTAL_FORMS"] || 0);
     if (total) form.dispatchEvent(new CustomEvent("cohapar:preparar-linhas", { detail: { total } }));
     for (const el of form.elements) {
-      if (!el.name || el.name === "csrfmiddlewaretoken") continue;
+      // "versao" fica com o valor da página recém-aberta: a pessoa está revisando sobre os dados atuais.
+      if (!el.name || el.name === "csrfmiddlewaretoken" || el.name === "versao") continue;
       const valor = dados[el.name];
       if (el.type === "checkbox" || el.type === "radio") {
         el.checked = [].concat(valor ?? []).includes(el.value);
@@ -272,7 +274,7 @@
         : "📴 Sem conexão. O cadastro foi guardado neste aparelho e será enviado quando a internet voltar.";
       if (pendenteId || form.dataset.uuid) {
         avisarNaProximaPagina(motivo, "info");
-        location.assign("/pendencias/");
+        location.assign(URL_PENDENCIAS);
         return;
       }
       // Cadastro novo: limpa o formulário para o próximo, mantendo o assentamento escolhido.

@@ -4,6 +4,7 @@ from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.vary import vary_on_headers
 
 from .forms import AssentamentoForm
@@ -36,7 +37,7 @@ def mapa_json(request):
             "municipio": a.municipio,
             "lat": float(a.latitude),
             "lng": float(a.longitude),
-            "url": f"/assentamentos/{a.pk}/",
+            "url": reverse("assentamentos:detalhe", args=[a.pk]),
         }
         for a in Assentamento.objects.exclude(latitude=None).exclude(longitude=None)
     ]
@@ -45,7 +46,7 @@ def mapa_json(request):
 
 @login_required
 def detalhe(request, pk):
-    assentamento = get_object_or_404(Assentamento, pk=pk)
+    assentamento = get_object_or_404(Assentamento.objects.select_related("criado_por", "atualizado_por"), pk=pk)
     familias = assentamento.familias.prefetch_related("pessoas")
     return render(request, "assentamentos/detalhe.html", {"assentamento": assentamento, "familias": familias})
 
@@ -54,7 +55,9 @@ def detalhe(request, pk):
 def novo(request):
     form = AssentamentoForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        assentamento = form.save()
+        assentamento = form.save(commit=False)
+        assentamento.registrar_autoria(request.user)
+        assentamento.save()
         messages.success(request, f"Assentamento “{assentamento.nome}” cadastrado.")
         return redirect("assentamentos:detalhe", pk=assentamento.pk)
     return render(request, "assentamentos/form.html", {"form": form, "titulo": "Cadastrar assentamento"})
@@ -65,7 +68,9 @@ def editar(request, pk):
     assentamento = get_object_or_404(Assentamento, pk=pk)
     form = AssentamentoForm(request.POST or None, instance=assentamento)
     if request.method == "POST" and form.is_valid():
-        form.save()
+        assentamento = form.save(commit=False)
+        assentamento.registrar_autoria(request.user)
+        assentamento.save()
         messages.success(request, "Assentamento atualizado.")
         return redirect("assentamentos:detalhe", pk=assentamento.pk)
     return render(

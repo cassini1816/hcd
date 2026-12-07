@@ -21,6 +21,7 @@ class CadastroFamilia:
         self.responsavel_form = ResponsavelForm(data, instance=responsavel, familia=instance)
         self.conjuge_form = ConjugeForm(data, instance=conjuge)
         self.componentes = ComponenteFormSet(data, instance=instance or Familia(), prefix="comp")
+        self.erros_gerais = []  # erros que envolvem mais de um formulário (ex.: CPF repetido)
 
     @property
     def tem_conjuge(self):
@@ -33,13 +34,11 @@ class CadastroFamilia:
         validos = [self.familia_form.is_valid(), self.responsavel_form.is_valid(), self.componentes.is_valid()]
         if self.tem_conjuge:
             validos.append(self.conjuge_form.is_valid())
-        if all(validos):
-            self._validar_cpfs_repetidos()
-        return all(validos) and not self._erros_gerais
+        self.erros_gerais = self._cpfs_repetidos() if all(validos) else []
+        return all(validos) and not self.erros_gerais
 
-    _erros_gerais = ()
-
-    def _validar_cpfs_repetidos(self):
+    def _cpfs_repetidos(self):
+        """Valida entre formulários: a mesma pessoa não pode aparecer duas vezes na família."""
         cpfs = [self.responsavel_form.cleaned_data.get("cpf")]
         if self.tem_conjuge:
             cpfs.append(self.conjuge_form.cleaned_data.get("cpf"))
@@ -47,11 +46,14 @@ class CadastroFamilia:
                  if f.cleaned_data and not f.cleaned_data.get("DELETE")]
         cpfs = [c for c in cpfs if c]
         if len(cpfs) != len(set(cpfs)):
-            self._erros_gerais = ["O mesmo CPF foi informado para mais de uma pessoa desta família."]
+            return ["O mesmo CPF foi informado para mais de uma pessoa desta família."]
+        return []
 
     @transaction.atomic
-    def save(self):
-        familia = self.familia_form.save()
+    def save(self, usuario=None):
+        familia = self.familia_form.save(commit=False)
+        familia.registrar_autoria(usuario)
+        familia.save()
 
         responsavel = self.responsavel_form.save(commit=False)
         responsavel.familia, responsavel.papel = familia, Pessoa.Papel.RESPONSAVEL
@@ -84,7 +86,7 @@ class CadastroFamilia:
             for campo, msgs in form.errors.items():
                 chave = "__all__" if campo == "__all__" else form.add_prefix(campo)
                 erros.setdefault(chave, []).extend(str(m) for m in msgs)
-        gerais = [str(m) for m in self.componentes.non_form_errors()] + list(self._erros_gerais)
+        gerais = [str(m) for m in self.componentes.non_form_errors()] + self.erros_gerais
         if gerais:
             erros.setdefault("__all__", []).extend(gerais)
         return erros

@@ -4,8 +4,10 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
+from config.auditoria import Auditavel
 
-class Assentamento(models.Model):
+
+class Assentamento(Auditavel):
     class Status(models.TextChoices):
         IDENTIFICADO = "identificado", "Identificado"
         EM_CADASTRAMENTO = "em_cadastramento", "Em cadastramento"

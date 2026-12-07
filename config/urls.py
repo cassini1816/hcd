@@ -3,10 +3,11 @@ from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
 from . import views
+from .login import LoginComLimite
 
 urlpatterns = [
     path("", views.home, name="home"),
-    path("entrar/", auth_views.LoginView.as_view(), name="login"),
+    path("entrar/", LoginComLimite.as_view(), name="login"),
     path("sair/", auth_views.LogoutView.as_view(), name="logout"),
     path("assentamentos/", include("assentamentos.urls")),
     path("familias/", include("familias.urls")),
@@ -15,6 +16,5 @@ urlpatterns = [
     path("sincronizar/", views.sincronizar, name="sincronizar"),
     path("sw.js", views.service_worker, name="service_worker"),
     path("manifest.webmanifest", views.manifest, name="manifest"),
-    path("saude/", views.healthcheck, name="healthcheck"),
     path("admin/", admin.site.urls),
 ]

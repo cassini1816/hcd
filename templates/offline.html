@@ -6,9 +6,9 @@
   <p>Esta página ainda não foi aberta neste aparelho, por isso não está disponível sem internet.</p>
   <p>Você ainda pode:</p>
   <ul>
-    <li><a href="/assentamentos/novo/">Cadastrar assentamento</a></li>
-    <li><a href="/familias/nova/">Cadastrar família</a></li>
-    <li><a href="/pendencias/">Ver pendências de sincronização</a></li>
+    <li><a href="{% url 'assentamentos:novo' %}">Cadastrar assentamento</a></li>
+    <li><a href="{% url 'familias:nova' %}">Cadastrar família</a></li>
+    <li><a href="{% url 'pendencias' %}">Ver pendências de sincronização</a></li>
   </ul>
 </section>
 {% endblock %}

@@ -6,6 +6,7 @@
 <form method="post" class="formulario" data-offline="assentamento"
       {% if assentamento %}data-uuid="{{ assentamento.uuid }}" data-url-cancelar="{% url 'assentamentos:detalhe' assentamento.pk %}"{% else %}data-url-cancelar="{% url 'assentamentos:lista' %}"{% endif %}>
   {% csrf_token %}
+  {{ form.versao }}
   <div class="aviso aviso--error" data-erros-gerais role="alert" tabindex="-1" {% if not form.non_field_errors %}hidden{% endif %}>
     {% for erro in form.non_field_errors %}⚠️ {{ erro }} {% endfor %}
   </div>

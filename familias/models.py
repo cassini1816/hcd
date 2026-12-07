@@ -17,13 +17,14 @@ from django.core.validators import MinValueValidator
 from django.db import models
 
 from assentamentos.models import Assentamento
+from config.auditoria import Auditavel
 
 from . import opcoes
 
 DINHEIRO = {"max_digits": 10, "decimal_places": 2, "validators": [MinValueValidator(0)]}
 
 
-class Familia(models.Model):
+class Familia(Auditavel):
     uuid = models.UUIDField("identificador de sincronização", default=uuid.uuid4, unique=True, editable=False)
     # PROTECT: não é possível apagar um assentamento com famílias (vínculo territorial, seção 6.1).
     assentamento = models.ForeignKey(
@@ -89,7 +90,6 @@ class Familia(models.Model):
         "renda familiar (titular e cônjuge)", default=Decimal("0"), editable=False, **DINHEIRO,
     )
     data_cadastro = models.DateTimeField("data de cadastro", auto_now_add=True)
-    data_atualizacao = models.DateTimeField("última atualização", auto_now=True)
 
     class Meta:
         ordering = ["codigo_familiar"]
@@ -210,6 +210,20 @@ class Pessoa(models.Model):
     def cpf_formatado(self):
         c = self.cpf
         return f"{c[:3]}.{c[3:6]}.{c[6:9]}-{c[9:]}" if len(c) == 11 else c
+
+    def calcular_renda_total(self):
+        """Regra única da renda da pessoa (antes repetida no formulário e no popular_demo).
+
+        Responsável e cônjuge: renda formal + informal, como na tela da Cohapar.
+        Componente: valor único informado no cadastro (vazio conta como zero).
+        """
+        if self.papel == self.Papel.COMPONENTE:
+            return self.renda_total or Decimal("0")
+        return (self.renda_formal or Decimal("0")) + (self.renda_informal or Decimal("0"))
+
+    def save(self, *args, **kwargs):
+        self.renda_total = self.calcular_renda_total()
+        super().save(*args, **kwargs)
 
     def get_deficiencias_display(self):
         rotulos = dict(opcoes.Deficiencia.choices)

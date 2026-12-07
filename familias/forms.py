@@ -1,10 +1,9 @@
-from decimal import Decimal
-
 from django import forms
 from django.forms import BaseInlineFormSet, inlineformset_factory
 
 from assentamentos.models import Assentamento
 from config.acessibilidade import FormAcessivelMixin
+from config.concorrencia import ControleVersaoMixin
 
 from . import opcoes
 from .models import Familia, Pessoa
@@ -23,7 +22,7 @@ def dinheiro():
 
 
 # ============================================================ Família
-class FamiliaForm(FormAcessivelMixin, forms.ModelForm):
+class FamiliaForm(ControleVersaoMixin, FormAcessivelMixin, forms.ModelForm):
     # Escolhido pelo uuid (e não pelo id) para que uma família criada offline possa
     # apontar para um assentamento também criado offline, ainda sem id no servidor.
     assentamento = forms.ModelChoiceField(
@@ -188,17 +187,7 @@ class PessoaBaseForm(FormAcessivelMixin, forms.ModelForm):
                 self.add_error("deficiencia_fisica_detalhe", "Especifique a deficiência física.")
         else:
             d["deficiencia_fisica_detalhe"] = ""
-        if "renda_formal" in self.fields:
-            d["renda_total"] = (d.get("renda_formal") or Decimal("0")) + (d.get("renda_informal") or Decimal("0"))
         return d
-
-    def save(self, commit=True):
-        pessoa = super().save(commit=False)
-        if "renda_total" in self.cleaned_data:
-            pessoa.renda_total = self.cleaned_data["renda_total"] or Decimal("0")
-        if commit:
-            pessoa.save()
-        return pessoa
 
 
 CAMPOS_TITULAR = [

@@ -1,11 +1,12 @@
 from django import forms
 
 from config.acessibilidade import FormAcessivelMixin
+from config.concorrencia import ControleVersaoMixin
 
 from .models import Assentamento
 
 
-class AssentamentoForm(FormAcessivelMixin, forms.ModelForm):
+class AssentamentoForm(ControleVersaoMixin, FormAcessivelMixin, forms.ModelForm):
     class Meta:
         model = Assentamento
         fields = ["nome", "municipio", "status", "descricao", "latitude", "longitude"]

@@ -11,7 +11,8 @@
   <div><dt>Assentamento</dt><dd><a href="{% url 'assentamentos:detalhe' familia.assentamento.pk %}">{{ familia.assentamento }}</a></dd></div>
   <div><dt>Moradores</dt><dd>{{ familia.quantidade_moradores }}</dd></div>
   <div><dt>Renda familiar (titular e cônjuge)</dt><dd>R$ {{ familia.renda_familiar }}</dd></div>
-  <div><dt>Cadastrada em</dt><dd>{{ familia.data_cadastro|date:"d/m/Y H:i" }} · atualizada em {{ familia.data_atualizacao|date:"d/m/Y H:i" }}</dd></div>
+  <div><dt>Cadastrada</dt><dd>{{ familia.data_cadastro|date:"d/m/Y H:i" }}{% if familia.criado_por %} por {{ familia.criado_por.get_full_name|default:familia.criado_por.username }}{% endif %}</dd></div>
+  <div><dt>Última atualização</dt><dd>{{ familia.data_atualizacao|date:"d/m/Y H:i" }}{% if familia.atualizado_por %} por {{ familia.atualizado_por.get_full_name|default:familia.atualizado_por.username }}{% endif %}</dd></div>
 </dl>
 
 <h2>1. Responsável familiar</h2>

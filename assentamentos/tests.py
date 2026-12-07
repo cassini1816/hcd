@@ -69,3 +69,20 @@ class AcessoTestCase(TestCase):
             resp = self.client.get(reverse(nome))
             self.assertEqual(resp.status_code, 302, nome)
             self.assertIn(reverse("login"), resp["Location"])
+
+
+class ConcorrenciaAssentamentoTestCase(TestCase):
+    def test_versao_antiga_nao_sobrescreve(self):
+        usuario = User.objects.create_user("tecnico", password="senha-de-teste-123")
+        self.client.force_login(usuario)
+        a = Assentamento.objects.create(nome="Original", municipio="X")
+        versao_antiga = a.data_atualizacao.isoformat()
+        Assentamento.objects.filter(pk=a.pk).update(nome="Corrigido")
+        a.refresh_from_db()
+        a.save()  # gera nova versão
+        resp = self.client.post(reverse("assentamentos:editar", args=[a.pk]), {
+            "nome": "Cópia antiga", "municipio": "X", "status": "identificado", "versao": versao_antiga,
+        })
+        self.assertContains(resp, "depois que você o abriu")
+        a.refresh_from_db()
+        self.assertEqual(a.nome, "Corrigido")
