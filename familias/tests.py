@@ -274,3 +274,26 @@ class AcessoTestCase(TestCase):
         resp = self.client.get("/sw.js")
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp["Service-Worker-Allowed"], "/")
+
+
+class RendaTestCase(BaseTestCase):
+    """A renda é calculada no modelo, qualquer que seja a origem do dado."""
+
+    def test_titular_soma_formal_e_informal_mesmo_fora_do_formulario(self):
+        familia = Familia.objects.create(
+            assentamento=self.assentamento, codigo_familiar="R-1", endereco="Rua", numero="1", bairro="B",
+            tempo_residencia_imovel=1, tempo_residencia_municipio=1, celular="41999990000",
+            declaracao_bens="nao_proprietario",
+        )
+        p = Pessoa.objects.create(
+            familia=familia, papel=Pessoa.Papel.RESPONSAVEL, nome="X", genero="feminino", raca="parda",
+            data_nascimento="1990-01-01", renda_formal=Decimal("100"), renda_informal=Decimal("50"),
+            renda_total=Decimal("999"),  # valor errado vindo de fora é corrigido ao salvar
+        )
+        self.assertEqual(p.renda_total, Decimal("150"))
+
+    def test_componente_sem_renda_vale_zero(self):
+        dados = dados_familia(self.assentamento, **componente(0, **{"comp-0-renda_total": ""}))
+        dados["comp-TOTAL_FORMS"] = "1"
+        self.client.post(reverse("familias:nova"), dados)
+        self.assertEqual(Familia.objects.get().componentes[0].renda_total, Decimal("0"))

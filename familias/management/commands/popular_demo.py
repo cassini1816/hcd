@@ -76,7 +76,7 @@ class Command(BaseCommand):
                     genero=rng.choice(["feminino", "masculino"]), raca=rng.choice(["parda", "preta", "branca"]),
                     data_nascimento=date(1970, 1, 1) + timedelta(days=rng.randint(0, 12000)),
                     deficiencias=["nao"], escolaridade="fund_inc", estado_civil="solteiro",
-                    renda_informal=Decimal(rng.randint(0, 1800)), renda_total=Decimal("0"),
+                    renda_informal=Decimal(rng.randint(0, 1800)),
                 )
                 for i in range(rng.randint(0, 4)):
                     Pessoa.objects.create(
@@ -85,9 +85,6 @@ class Command(BaseCommand):
                         data_nascimento=date(2008, 1, 1) + timedelta(days=rng.randint(0, 5000)),
                         deficiencias=["nao"],
                     )
-                resp = f.responsavel
-                resp.renda_total = resp.renda_informal
-                resp.save()
                 f.atualizar_totais()
         self.stdout.write(self.style.SUCCESS(
             f"Pronto: {Assentamento.objects.count()} assentamentos e {Familia.objects.count()} famílias (fictícios)."))

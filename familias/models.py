@@ -211,6 +211,20 @@ class Pessoa(models.Model):
         c = self.cpf
         return f"{c[:3]}.{c[3:6]}.{c[6:9]}-{c[9:]}" if len(c) == 11 else c
 
+    def calcular_renda_total(self):
+        """Regra única da renda da pessoa (antes repetida no formulário e no popular_demo).
+
+        Responsável e cônjuge: renda formal + informal, como na tela da Cohapar.
+        Componente: valor único informado no cadastro (vazio conta como zero).
+        """
+        if self.papel == self.Papel.COMPONENTE:
+            return self.renda_total or Decimal("0")
+        return (self.renda_formal or Decimal("0")) + (self.renda_informal or Decimal("0"))
+
+    def save(self, *args, **kwargs):
+        self.renda_total = self.calcular_renda_total()
+        super().save(*args, **kwargs)
+
     def get_deficiencias_display(self):
         rotulos = dict(opcoes.Deficiencia.choices)
         return ", ".join(rotulos.get(d, d) for d in self.deficiencias) or "Não informado"
