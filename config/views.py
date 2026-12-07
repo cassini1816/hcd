@@ -6,13 +6,12 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.http import FileResponse, HttpResponse, JsonResponse, QueryDict
 from django.shortcuts import render
-from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from assentamentos.forms import AssentamentoForm
+from assentamentos import sincronizacao as sincronizacao_assentamento
 from assentamentos.models import Assentamento
-from familias.cadastro import CadastroFamilia
+from familias import sincronizacao as sincronizacao_familia
 from familias.models import Familia
 
 
@@ -59,30 +58,11 @@ def _querydict(dados):
     return qd
 
 
-def _sincronizar_assentamento(item_uuid, dados):
-    instancia = Assentamento.objects.filter(uuid=item_uuid).first()
-    form = AssentamentoForm(dados, instance=instancia)
-    if not form.is_valid():
-        return None, {c: [str(m) for m in ms] for c, ms in form.errors.items()}
-    obj = form.save(commit=False)
-    if instancia is None:
-        obj.uuid = item_uuid
-    obj.save()
-    return reverse("assentamentos:detalhe", args=[obj.pk]), None
-
-
-def _sincronizar_familia(item_uuid, dados):
-    instancia = Familia.objects.filter(uuid=item_uuid).prefetch_related("pessoas").first()
-    cadastro = CadastroFamilia(dados, instance=instancia)
-    if not cadastro.is_valid():
-        return None, cadastro.erros()
-    if instancia is None:
-        cadastro.familia_form.instance.uuid = item_uuid
-    familia = cadastro.save()
-    return reverse("familias:detalhe", args=[familia.pk]), None
-
-
-SYNC_TIPOS = {"assentamento": _sincronizar_assentamento, "familia": _sincronizar_familia}
+# Cada app é dono da regra de gravação da sua entidade; aqui só se despacha pelo tipo.
+SYNC_TIPOS = {
+    "assentamento": sincronizacao_assentamento.sincronizar,
+    "familia": sincronizacao_familia.sincronizar,
+}
 
 
 @require_POST
