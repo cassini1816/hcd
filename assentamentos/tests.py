@@ -86,3 +86,27 @@ class ConcorrenciaAssentamentoTestCase(TestCase):
         self.assertContains(resp, "depois que você o abriu")
         a.refresh_from_db()
         self.assertEqual(a.nome, "Corrigido")
+
+
+class EdicaoAssentamentoTestCase(TestCase):
+    def setUp(self):
+        self.client.force_login(User.objects.create_user("tecnico", password="senha-de-teste-123"))
+        self.a = Assentamento.objects.create(nome="Vila", municipio="Curitiba")
+
+    def test_editar_com_versao_atual(self):
+        resp = self.client.post(reverse("assentamentos:editar", args=[self.a.pk]), {
+            "nome": "Vila Renomeada", "municipio": "Curitiba", "status": "em_cadastramento", "versao": "1",
+        })
+        self.assertRedirects(resp, reverse("assentamentos:detalhe", args=[self.a.pk]))
+        self.a.refresh_from_db()
+        self.assertEqual((self.a.nome, self.a.status, self.a.versao), ("Vila Renomeada", "em_cadastramento", 2))
+        self.assertEqual(self.a.atualizado_por.username, "tecnico")
+
+    def test_sincronizacao_com_dados_invalidos_devolve_erros_por_campo(self):
+        import json
+        import uuid
+        r = self.client.post(reverse("sincronizar"), content_type="application/json", data=json.dumps({
+            "tipo": "assentamento", "uuid": str(uuid.uuid4()), "dados": {"nome": "", "municipio": "", "status": "x"},
+        }))
+        self.assertEqual(r.status_code, 422)
+        self.assertEqual(set(r.json()["erros"]), {"nome", "municipio", "status"})
