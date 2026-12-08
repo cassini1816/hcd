@@ -5,5 +5,5 @@
   </label>
   {{ campo }}
   <p class="campo__ajuda" id="{{ campo.auto_id }}-ajuda">{{ campo.help_text }}</p>
-  <p class="campo__erro" id="{{ campo.auto_id }}-erro" data-erro-campo="{{ campo.html_name }}">{% for erro in campo.errors %}⚠️ {{ erro }} {% endfor %}</p>
+  <p class="campo__erro" id="{{ campo.auto_id }}-erro" data-erro-campo="{{ campo.html_name }}">{% for erro in campo.errors %}<span aria-hidden="true">⚠️</span> {{ erro }} {% endfor %}</p>
 </div>

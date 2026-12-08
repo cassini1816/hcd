@@ -5,9 +5,9 @@
   <h1>Entrar</h1>
   <p>Acesso restrito a profissionais da Cohapar.</p>
   {% if bloqueado %}
-  <p class="aviso aviso--error" role="alert">⚠️ Muitas tentativas sem sucesso. Por segurança, o acesso foi bloqueado por 15 minutos. Se esqueceu a senha, procure a coordenação.</p>
+  <p class="aviso aviso--error" role="alert"><span aria-hidden="true">⚠️</span> Muitas tentativas sem sucesso. Por segurança, o acesso foi bloqueado por 15 minutos. Se esqueceu a senha, procure a coordenação.</p>
   {% elif form.errors %}
-  <p class="aviso aviso--error" role="alert">⚠️ Usuário ou senha incorretos. Confira e tente novamente.</p>
+  <p class="aviso aviso--error" role="alert"><span aria-hidden="true">⚠️</span> Usuário ou senha incorretos. Confira e tente novamente.</p>
   {% endif %}
   <form method="post" novalidate>
     {% csrf_token %}

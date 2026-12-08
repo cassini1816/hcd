@@ -4,7 +4,7 @@
 <p class="trilha"><a href="{% url 'familias:lista' %}">← Famílias</a></p>
 <div class="cabecalho">
   <h1>Família {{ familia.codigo_familiar }}</h1>
-  <a class="botao botao--primario" href="{% url 'familias:editar' familia.pk %}">✏️ Editar</a>
+  <a class="botao botao--primario" href="{% url 'familias:editar' familia.pk %}"><span aria-hidden="true">✏️</span> Editar</a>
 </div>
 
 <dl class="dados dados--resumo">

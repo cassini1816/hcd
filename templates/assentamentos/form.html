@@ -8,7 +8,7 @@
   {% csrf_token %}
   {{ form.versao }}
   <div class="aviso aviso--error" data-erros-gerais role="alert" tabindex="-1" {% if not form.non_field_errors %}hidden{% endif %}>
-    {% for erro in form.non_field_errors %}⚠️ {{ erro }} {% endfor %}
+    {% for erro in form.non_field_errors %}<span aria-hidden="true">⚠️</span> {{ erro }} {% endfor %}
   </div>
 
   {% include "includes/campo.html" with campo=form.nome %}
@@ -19,7 +19,7 @@
   <fieldset class="localizacao">
     <legend>Localização <span class="opcional">(opcional)</span></legend>
     <p class="campo__ajuda">Use o GPS do aparelho, toque no mapa ou digite as coordenadas.</p>
-    <button type="button" class="botao" data-usar-gps>📡 Usar minha localização</button>
+    <button type="button" class="botao" data-usar-gps><span aria-hidden="true">📡</span> Usar minha localização</button>
     <p class="gps-status" data-gps-status role="status" aria-live="polite"></p>
     <div class="mapa" data-mapa-seletor role="region" aria-label="Mapa para marcar a localização do assentamento"></div>
     <div class="linha-2">
@@ -29,8 +29,8 @@
   </fieldset>
 
   <div class="acoes">
-    <button type="submit" class="botao botao--primario">💾 Salvar</button>
-    <a class="botao" href="{% if assentamento %}{% url 'assentamentos:detalhe' assentamento.pk %}{% else %}{% url 'assentamentos:lista' %}{% endif %}">✖️ Cancelar</a>
+    <button type="submit" class="botao botao--primario"><span aria-hidden="true">💾</span> Salvar</button>
+    <a class="botao" href="{% if assentamento %}{% url 'assentamentos:detalhe' assentamento.pk %}{% else %}{% url 'assentamentos:lista' %}{% endif %}"><span aria-hidden="true">✖️</span> Cancelar</a>
   </div>
 </form>
 {% endblock %}

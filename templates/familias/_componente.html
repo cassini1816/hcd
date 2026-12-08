@@ -2,7 +2,7 @@
 <fieldset class="componente" data-componente>
   <legend>Pessoa <span data-numero-componente>{{ numero }}</span></legend>
   {{ c.id }}
-  <div class="campo__erro" data-erro-campo="{{ c.prefix }}-__all__">{% for e in c.non_field_errors %}⚠️ {{ e }} {% endfor %}</div>
+  <div class="campo__erro" data-erro-campo="{{ c.prefix }}-__all__">{% for e in c.non_field_errors %}<span aria-hidden="true">⚠️</span> {{ e }} {% endfor %}</div>
   {% include "includes/campo.html" with campo=c.nome %}
   {% include "includes/campo.html" with campo=c.nome_social %}
   <div class="linha-2">
@@ -19,6 +19,6 @@
   {% include "includes/campo.html" with campo=c.deficiencia_fisica_detalhe depende=c.deficiencias.html_name|add:"=fisica" %}
   <div class="componente__remover">
     <input type="checkbox" name="{{ c.DELETE.html_name }}" id="{{ c.DELETE.auto_id }}" data-remover-componente hidden {% if c.DELETE.value %}checked{% endif %}>
-    <button type="button" class="botao botao--perigo" data-botao-remover>🗑️ Remover esta pessoa</button>
+    <button type="button" class="botao botao--perigo" data-botao-remover><span aria-hidden="true">🗑️</span> Remover esta pessoa</button>
   </div>
 </fieldset>

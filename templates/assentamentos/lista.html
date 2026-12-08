@@ -3,7 +3,7 @@
 {% block conteudo %}
 <div class="cabecalho">
   <h1>Assentamentos</h1>
-  <a class="botao botao--primario" href="{% url 'assentamentos:novo' %}">➕ Cadastrar assentamento</a>
+  <a class="botao botao--primario" href="{% url 'assentamentos:novo' %}"><span aria-hidden="true">➕</span> Cadastrar assentamento</a>
 </div>
 
 <form method="get" class="busca" role="search">
@@ -12,12 +12,12 @@
     <input type="search" id="busca" name="q" value="{{ busca }}" autocomplete="off"
            hx-get="{% url 'assentamentos:lista' %}" hx-trigger="input changed delay:300ms, search"
            hx-target="#resultados" hx-push-url="true">
-    <button type="submit" class="botao">🔎 Buscar</button>
+    <button type="submit" class="botao"><span aria-hidden="true">🔎</span> Buscar</button>
   </div>
 </form>
 
 <details class="mapa-geral" open>
-  <summary>🗺️ Ver no mapa</summary>
+  <summary><span aria-hidden="true">🗺️</span> Ver no mapa</summary>
   <div class="mapa" data-mapa-geral="{% url 'assentamentos:mapa_json' %}" role="region" aria-label="Mapa dos assentamentos cadastrados"></div>
 </details>
 

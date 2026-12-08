@@ -9,9 +9,10 @@
   <link rel="icon" href="{% static 'img/icone.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% include "includes/_a11y_head.html" %}
 </head>
 <body{% if user.is_authenticated %} data-autenticado data-url-sincronizar="{% url 'sincronizar' %}" data-url-pendencias="{% url 'pendencias' %}"{% endif %}>
-  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  {% include "includes/_acessibilidade.html" %}
 
   <header class="topo">
     <div class="topo__linha">
@@ -21,7 +22,7 @@
       </a>
       {% if user.is_authenticated %}
       <div class="topo__usuario">
-        <span class="usuario" title="Usuário autenticado">👤 {{ user.get_full_name|default:user.username }}</span>
+        <span class="usuario" title="Usuário autenticado"><span aria-hidden="true">👤</span> {{ user.get_full_name|default:user.username }}</span>
         <form method="post" action="{% url 'logout' %}" data-sair>
           {% csrf_token %}
           <button type="submit" class="botao botao--link">Sair</button>
@@ -30,11 +31,11 @@
       {% endif %}
     </div>
     {% if user.is_authenticated %}
-    <nav class="menu" aria-label="Menu principal">
-      <a href="{% url 'assentamentos:lista' %}" {% if request.resolver_match.app_name == 'assentamentos' %}aria-current="page"{% endif %}>📍 Assentamentos</a>
-      <a href="{% url 'familias:lista' %}" {% if request.resolver_match.app_name == 'familias' %}aria-current="page"{% endif %}>👪 Famílias</a>
+    <nav class="menu" id="menu" tabindex="-1" aria-label="Menu principal">
+      <a href="{% url 'assentamentos:lista' %}" {% if request.resolver_match.app_name == 'assentamentos' %}aria-current="page"{% endif %}><span aria-hidden="true">📍</span> Assentamentos</a>
+      <a href="{% url 'familias:lista' %}" {% if request.resolver_match.app_name == 'familias' %}aria-current="page"{% endif %}><span aria-hidden="true">👪</span> Famílias</a>
       <a href="{% url 'pendencias' %}" {% if request.resolver_match.url_name == 'pendencias' %}aria-current="page"{% endif %}>
-        🔄 Pendências <span class="contador" data-contador-pendencias hidden></span>
+        <span aria-hidden="true">🔄</span> Pendências <span class="contador" data-contador-pendencias hidden></span>
       </a>
     </nav>
     <p class="conexao" data-conexao role="status" aria-live="polite"></p>
@@ -44,17 +45,22 @@
   <main id="conteudo" tabindex="-1">
     <div data-avisos aria-live="polite">
       {% for message in messages %}
-      <p class="aviso aviso--{{ message.tags }}" role="status">{% if message.tags == 'success' %}✅{% else %}ℹ️{% endif %} {{ message }}</p>
+      <p class="aviso aviso--{{ message.tags }}" role="status"><span aria-hidden="true">{% if message.tags == 'success' %}✅{% else %}ℹ️{% endif %}</span> {{ message }}</p>
       {% endfor %}
     </div>
     {% block conteudo %}{% endblock %}
   </main>
-  <footer class="rodape">Protótipo acadêmico (MVP) desenvolvido em parceria com a Cohapar — não é um sistema oficial.</footer>
+  <footer class="rodape" id="rodape" tabindex="-1">
+    <p>Protótipo acadêmico (MVP) desenvolvido em parceria com a Cohapar — não é um sistema oficial.</p>
+    <p><a href="{% url 'acessibilidade' %}">Acessibilidade</a></p>
+  </footer>
 
   <script src="{% static 'vendor/htmx.min.js' %}"></script>
   <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
   <script src="{% static 'js/mapa.js' %}"></script>
+  <script src="{% static 'js/acessibilidade.js' %}"></script>
   {% if user.is_authenticated %}<script src="{% static 'js/offline.js' %}"></script>{% endif %}
   {% block scripts %}{% endblock %}
+  {% include "includes/_vlibras.html" %}
 </body>
 </html>

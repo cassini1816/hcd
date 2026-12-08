@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Acessibilidade{% endblock %}
+{% block conteudo %}
+<h1>Acessibilidade</h1>
+<p>Este sistema segue as recomendações do <strong>eMAG</strong> (Modelo de Acessibilidade em Governo Eletrônico) e as diretrizes internacionais <strong>WCAG 2.1</strong>, nível AA. Ele foi pensado para o uso em campo, em celulares e tablets, inclusive sem internet.</p>
+
+<h2>Atalhos de teclado</h2>
+<p>Pressione <kbd>Alt</kbd> + o número (no Firefox, <kbd>Alt</kbd> + <kbd>Shift</kbd> + o número):</p>
+<table class="tabela">
+  <thead><tr><th scope="col">Atalho</th><th scope="col">Vai para</th></tr></thead>
+  <tbody>
+    <tr><td data-rotulo="Atalho"><kbd>Alt</kbd> + <kbd>1</kbd></td><td data-rotulo="Vai para">Conteúdo principal</td></tr>
+    <tr><td data-rotulo="Atalho"><kbd>Alt</kbd> + <kbd>2</kbd></td><td data-rotulo="Vai para">Menu principal</td></tr>
+    <tr><td data-rotulo="Atalho"><kbd>Alt</kbd> + <kbd>3</kbd></td><td data-rotulo="Vai para">Campo de busca (nas telas de consulta)</td></tr>
+    <tr><td data-rotulo="Atalho"><kbd>Alt</kbd> + <kbd>4</kbd></td><td data-rotulo="Vai para">Rodapé</td></tr>
+  </tbody>
+</table>
+<p>Todas as funções podem ser usadas só com o teclado: <kbd>Tab</kbd> avança, <kbd>Shift</kbd> + <kbd>Tab</kbd> volta, e o elemento em foco fica destacado com um contorno tracejado.</p>
+
+<h2>Alto contraste</h2>
+<p>O botão <strong>Alto contraste</strong>, no topo de todas as páginas, troca as cores por texto branco e links amarelos sobre fundo preto. A escolha fica salva neste aparelho.</p>
+
+<h2>Tamanho do texto</h2>
+<p>Os botões <strong>A−</strong>, <strong>A</strong> e <strong>A+</strong> diminuem, restauram e aumentam o texto, de 90% até 200%, sem que nenhuma informação fique cortada. O zoom do navegador (<kbd>Ctrl</kbd> + <kbd>+</kbd>) também funciona.</p>
+
+<h2>Libras</h2>
+<p>O <strong>VLibras</strong>, do Governo Federal, traduz o conteúdo para a Língua Brasileira de Sinais. Use o ícone de mãos no canto da tela. Ele precisa de internet.</p>
+
+<h2>Formulários e leitores de tela</h2>
+<ul>
+  <li>Todo campo tem um rótulo visível, que diz se ele é obrigatório ou opcional.</li>
+  <li>Os erros aparecem junto do campo, são anunciados por leitores de tela, e o foco vai para o primeiro campo a corrigir.</li>
+  <li>As mensagens não somem sozinhas, e nenhuma informação depende só da cor.</li>
+  <li>Os botões têm área de toque de pelo menos 44 × 44 pixels.</li>
+</ul>
+
+<h2>Encontrou alguma barreira?</h2>
+<p>Este é um protótipo acadêmico. Para relatar um problema de acessibilidade, fale com a coordenação do Trabalho Social ou <a href="https://github.com/cassini1816/hcd/issues">abra uma ocorrência no repositório do projeto</a>, contando a página, o que tentou fazer e o recurso que usa (leitor de tela, ampliação, teclado etc.).</p>
+{% endblock %}

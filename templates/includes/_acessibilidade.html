@@ -1,0 +1,25 @@
+{% comment %}
+Barra de acessibilidade no padrão gov.br / eMAG: atalhos de teclado (Alt+1 a Alt+4),
+link para a página de Acessibilidade, alto contraste e tamanho do texto.
+Comportamento em static/js/acessibilidade.js.
+{% endcomment %}
+<div class="barra-a11y">
+  <ul class="barra-a11y__atalhos" aria-label="Atalhos de teclado">
+    <li><a href="#conteudo" data-atalho="1">Ir para o conteúdo <span class="barra-a11y__tecla">1</span></a></li>
+    <li><a href="#menu" data-atalho="2">Ir para o menu <span class="barra-a11y__tecla">2</span></a></li>
+    <li data-atalho-busca hidden><a href="#busca" data-atalho="3">Ir para a busca <span class="barra-a11y__tecla">3</span></a></li>
+    <li><a href="#rodape" data-atalho="4">Ir para o rodapé <span class="barra-a11y__tecla">4</span></a></li>
+  </ul>
+  <div class="barra-a11y__ferramentas" role="group" aria-label="Ferramentas de acessibilidade">
+    <a href="{% url 'acessibilidade' %}">Acessibilidade</a>
+    <button type="button" data-a11y-contraste aria-pressed="false">
+      <span aria-hidden="true">◐</span> Alto contraste
+    </button>
+    <span class="barra-a11y__fonte" role="group" aria-label="Tamanho do texto">
+      <button type="button" data-a11y-fonte="-1" aria-label="Diminuir o tamanho do texto">A−</button>
+      <button type="button" data-a11y-fonte="0" aria-label="Tamanho padrão do texto">A</button>
+      <button type="button" data-a11y-fonte="1" aria-label="Aumentar o tamanho do texto">A+</button>
+    </span>
+  </div>
+  <p class="sr-only" data-a11y-anuncio aria-live="polite"></p>
+</div>

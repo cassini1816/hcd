@@ -19,7 +19,7 @@
   </nav>
 
   <div class="aviso aviso--error" data-erros-gerais role="alert" tabindex="-1" {% if not erros_gerais %}hidden{% endif %}>
-    {% for erro in erros_gerais %}⚠️ {{ erro }} {% endfor %}
+    {% for erro in erros_gerais %}<span aria-hidden="true">⚠️</span> {{ erro }} {% endfor %}
     {% if erros_gerais %}Confira os campos marcados.{% endif %}
   </div>
 
@@ -81,7 +81,7 @@
       {% endfor %}
     </div>
     <p class="vazio" data-sem-componentes {% if componentes.forms %}hidden{% endif %}>Nenhuma outra pessoa cadastrada.</p>
-    <button type="button" class="botao" data-adicionar-componente>➕ Adicionar pessoa</button>
+    <button type="button" class="botao" data-adicionar-componente><span aria-hidden="true">➕</span> Adicionar pessoa</button>
     <template data-modelo-componente>
       {% include "familias/_componente.html" with c=componentes.empty_form numero="" %}
     </template>
@@ -131,8 +131,8 @@
   <div class="acoes acoes--cadastro">
     <button type="button" class="botao" data-etapa-anterior hidden>← Anterior</button>
     <button type="button" class="botao" data-etapa-proxima hidden>Próxima →</button>
-    <button type="submit" class="botao botao--primario">💾 Salvar cadastro</button>
-    <a class="botao" href="{% if familia %}{% url 'familias:detalhe' familia.pk %}{% else %}{% url 'familias:lista' %}{% endif %}">✖️ Cancelar</a>
+    <button type="submit" class="botao botao--primario"><span aria-hidden="true">💾</span> Salvar cadastro</button>
+    <a class="botao" href="{% if familia %}{% url 'familias:detalhe' familia.pk %}{% else %}{% url 'familias:lista' %}{% endif %}"><span aria-hidden="true">✖️</span> Cancelar</a>
   </div>
 </form>
 {% endblock %}

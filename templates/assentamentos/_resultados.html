@@ -6,8 +6,8 @@
     <h2><a href="{% url 'assentamentos:detalhe' a.pk %}">{{ a.nome }}</a></h2>
     <p>{{ a.municipio }} · <span class="etiqueta">{{ a.get_status_display }}</span></p>
     <p class="meta">
-      👪 {{ a.total_familias }} família{{ a.total_familias|pluralize }} ·
-      {% if a.tem_localizacao %}📍 {{ a.latitude }}, {{ a.longitude }}{% else %}📍 Sem localização{% endif %}
+      <span aria-hidden="true">👪</span> {{ a.total_familias }} família{{ a.total_familias|pluralize }} ·
+      {% if a.tem_localizacao %}<span aria-hidden="true">📍</span> {{ a.latitude }}, {{ a.longitude }}{% else %}<span aria-hidden="true">📍</span> Sem localização{% endif %}
     </p>
     <a class="botao" href="{% url 'assentamentos:detalhe' a.pk %}">Ver detalhes</a>
   </li>

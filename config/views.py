@@ -37,12 +37,17 @@ def offline(request):
     return render(request, "offline.html")
 
 
+def acessibilidade(request):
+    """Página pública exigida pelo eMAG: recursos de acessibilidade e canal para relatar barreiras."""
+    return render(request, "acessibilidade.html")
+
+
 ARQUIVO_SW = settings.BASE_DIR / "static" / "js" / "sw.js"
 
 # Telas guardadas para uso offline logo após o login (nomes de rota, não URLs).
 PAGINAS_OFFLINE = [
     "home", "assentamentos:lista", "assentamentos:novo", "assentamentos:mapa_json",
-    "familias:lista", "familias:nova", "pendencias", "offline",
+    "familias:lista", "familias:nova", "pendencias", "offline", "acessibilidade",
 ]
 # Rotas que nunca vão para o cache (autenticação, escrita, administração).
 NUNCA_GUARDAR = ["admin:index", "login", "logout", "sincronizar", "service_worker"]

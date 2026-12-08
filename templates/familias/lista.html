@@ -3,7 +3,7 @@
 {% block conteudo %}
 <div class="cabecalho">
   <h1>Famílias</h1>
-  <a class="botao botao--primario" href="{% url 'familias:nova' %}">➕ Cadastrar família</a>
+  <a class="botao botao--primario" href="{% url 'familias:nova' %}"><span aria-hidden="true">➕</span> Cadastrar família</a>
 </div>
 
 <form method="get" class="busca" role="search"
@@ -12,7 +12,7 @@
   <label for="busca">Buscar por código familiar, nome ou CPF do responsável</label>
   <div class="busca__linha">
     <input type="search" id="busca" name="q" value="{{ busca }}" autocomplete="off">
-    <button type="submit" class="botao">🔎 Buscar</button>
+    <button type="submit" class="botao"><span aria-hidden="true">🔎</span> Buscar</button>
   </div>
   <label for="filtro-assentamento">Assentamento</label>
   <select id="filtro-assentamento" name="assentamento">

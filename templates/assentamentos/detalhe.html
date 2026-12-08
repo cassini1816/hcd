@@ -4,7 +4,7 @@
 <p class="trilha"><a href="{% url 'assentamentos:lista' %}">← Assentamentos</a></p>
 <div class="cabecalho">
   <h1>{{ assentamento.nome }}</h1>
-  <a class="botao" href="{% url 'assentamentos:editar' assentamento.pk %}">✏️ Editar</a>
+  <a class="botao" href="{% url 'assentamentos:editar' assentamento.pk %}"><span aria-hidden="true">✏️</span> Editar</a>
 </div>
 
 <dl class="dados">
@@ -23,7 +23,7 @@
 
 <div class="cabecalho">
   <h2>Famílias ({{ familias|length }})</h2>
-  <a class="botao botao--primario" href="{% url 'familias:nova' %}?assentamento={{ assentamento.uuid }}">➕ Cadastrar família aqui</a>
+  <a class="botao botao--primario" href="{% url 'familias:nova' %}?assentamento={{ assentamento.uuid }}"><span aria-hidden="true">➕</span> Cadastrar família aqui</a>
 </div>
 {% if familias %}
 <table class="tabela">

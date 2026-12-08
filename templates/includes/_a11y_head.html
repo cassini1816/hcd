@@ -1,0 +1,14 @@
+{% comment %}
+Aplica as preferências de acessibilidade (alto contraste e tamanho do texto) ANTES da
+pintura da página, para não "piscar" no visual padrão. Lê do localStorage.
+{% endcomment %}
+<script>
+  (function () {
+    try {
+      var h = document.documentElement;
+      if (localStorage.getItem("a11y-contraste") === "1") h.classList.add("contraste");
+      var f = localStorage.getItem("a11y-fonte");
+      if (f) h.style.fontSize = f + "%";
+    } catch (e) { /* navegação privada sem localStorage: segue o padrão */ }
+  })();
+</script>

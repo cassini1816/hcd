@@ -13,7 +13,7 @@
       <td data-rotulo="Assentamento">{{ f.assentamento.nome }}</td>
       <td class="tabela__acoes">
         <a class="botao" href="{% url 'familias:detalhe' f.pk %}">Consultar <span class="sr-only">família {{ f.codigo_familiar }}</span></a>
-        <a class="botao" href="{% url 'familias:editar' f.pk %}">✏️ Editar <span class="sr-only">família {{ f.codigo_familiar }}</span></a>
+        <a class="botao" href="{% url 'familias:editar' f.pk %}"><span aria-hidden="true">✏️</span> Editar <span class="sr-only">família {{ f.codigo_familiar }}</span></a>
       </td>
     </tr>
   {% endfor %}
